@@ -48,8 +48,8 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/portal/AppShell";
 import { SlaPill } from "@/components/portal/chips";
+import { EmptyState } from "@/components/portal/EmptyState";
 import { ChoiceSelect } from "@/components/portal/ChoiceSelect";
-import { EmptyState, EmptyStateButton } from "@/components/portal/EmptyState";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -299,56 +299,49 @@ export default function FinalQA() {
     >
       <div className="flex min-h-full flex-col">
         <div className="flex flex-1 flex-col gap-5 px-[17px] pt-5 pb-6">
-          {/* Header: title with the room's details under it; stage progress on the same line, right */}
-          <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
-            <div className="min-w-0 flex-1">
-              <h1 className="text-[20px] leading-tight font-semibold">
+          {/* Header: title and View ESX on one line; room details and stage progress under the title */}
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-4">
+              <h1 className="min-w-0 flex-1 text-[20px] leading-tight font-semibold">
                 Review and finalize Final QA
               </h1>
-              <div
-                data-change="room-details"
-                className="mt-1 flex w-fit max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-[#525252]"
-              >
-                <span className="capitalize">{task.roomType}</span>
-                <Dot />
-                {/* Opens the claim in a new tab, like the old View claim in new tab button */}
-                <a
-                  href={`${window.location.pathname}#/claims/${task.claimId}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  title={`Claim ${task.claimId}`}
-                  className="inline-flex items-center gap-1 text-[#262626] underline decoration-[#a3a3a3] underline-offset-2 hover:decoration-[#262626]"
-                >
-                  Claim {task.claimId.slice(0, 8)}
-                  <ExternalLink className="size-3" />
-                </a>
-                <Dot />
-                <span>{task.org}</span>
-                <Dot />
-                <SlaPill mins={task.dueAt == null ? null : Math.round((task.dueAt - now) / 60000)} />
-              </div>
+              <span data-change="view-esx">
+                <OutlineButton onClick={() => soon("View ESX")}>
+                  <FileBox className="size-3.5" /> View ESX
+                </OutlineButton>
+              </span>
             </div>
-            <StageProgress />
+            <div
+              data-change="room-details"
+              className="flex w-fit max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-[#525252]"
+            >
+              <span className="capitalize">{task.roomType}</span>
+              <Dot />
+              {/* Opens the claim in a new tab, like the old View claim in new tab button */}
+              <a
+                href={`${window.location.pathname}#/claims/${task.claimId}`}
+                target="_blank"
+                rel="noreferrer"
+                title={`Claim ${task.claimId}`}
+                className="inline-flex items-center gap-1 text-[#262626] underline decoration-[#a3a3a3] underline-offset-2 hover:decoration-[#262626]"
+              >
+                Claim {task.claimId.slice(0, 8)}
+                <ExternalLink className="size-3" />
+              </a>
+              <Dot />
+              <span>{task.org}</span>
+              <Dot />
+              <SlaPill mins={task.dueAt == null ? null : Math.round((task.dueAt - now) / 60000)} />
+              <span aria-hidden className="mx-1 h-3.5 w-px bg-[#e5e5e5]" />
+              <StageProgress />
+            </div>
           </div>
 
-          {/* F4: the room came back from a remodel. Full width, above everything else. */}
+          {/* F4: the room came back from a remodel. Full width, right under the header. */}
           {task.remodelNote && <RemodelNote note={task.remodelNote} />}
 
-          {/* Context: the end user's notes, and the estimate file (D9) */}
-          <div data-change="customer-notes" className="flex flex-wrap items-stretch gap-3">
-            <div className="min-w-[280px] flex-[3] rounded-[10px] border border-[#e5e5e5] bg-[#fafafa] px-4 py-3">
-              <div className="text-[13px] font-semibold">Notes from the customer</div>
-              <p className="mt-1 text-[12.5px] leading-[1.5] text-[#262626]">
-                {CUSTOMER_NOTE}
-              </p>
-            </div>
-            <div className="flex min-w-[180px] flex-1 flex-col items-start justify-between gap-3 rounded-[10px] border border-[#e5e5e5] bg-[#fafafa] px-4 py-3">
-              <div className="text-[13px] font-semibold">Estimate file</div>
-              <OutlineButton onClick={() => soon("View ESX")}>
-                <FileBox className="size-3.5" /> View ESX
-              </OutlineButton>
-            </div>
-          </div>
+          {/* The end user's note (D9): one line, Show more opens the rest */}
+          <CustomerNote text={CUSTOMER_NOTE} />
 
           {/* Tabs: underlined, like Labels / Review on Damage Labeling */}
           <div className="flex gap-5 overflow-x-auto border-b border-[#e5e5e5]">
@@ -376,21 +369,21 @@ export default function FinalQA() {
           {tab === "line-items" && (
             <div className="flex flex-col gap-5">
               {/* Filter chips on the left, Add Rules on the right, right above the sections */}
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1">
                 {FILTERS.map((f) => (
                   <button
                     key={f.key}
                     onClick={() => setFilter(f.key)}
                     aria-pressed={filter === f.key}
                     className={cn(
-                      "flex h-[30px] items-center gap-1.5 rounded-[7px] border bg-white pr-1.5 pl-2.5 text-[12px] font-medium",
+                      "flex h-[30px] items-center gap-1.5 rounded-[7px] px-2.5 text-[12px] font-medium",
                       filter === f.key
-                        ? "border-[#a3a3a3] text-[#0a0a0a]"
-                        : "border-[#e5e5e5] text-[#262626] hover:bg-[#fafafa]",
+                        ? "bg-[#f0f0f0] text-[#0a0a0a]"
+                        : "text-[#525252] hover:bg-[#fafafa] hover:text-[#0a0a0a]",
                     )}
                   >
                     <f.icon className="size-3.5" /> {f.label}
-                    <span className="ml-1 min-w-[22px] rounded-[5px] bg-[#f5f5f5] px-1.5 text-[11.5px] leading-[20px] tabular-nums">
+                    <span className="text-[11.5px] font-normal text-[#737373] tabular-nums">
                       {count(f.key)}
                     </span>
                   </button>
@@ -410,21 +403,7 @@ export default function FinalQA() {
                 items={mitigation}
                 setItems={edit(setMitigation)}
                 filter={filter}
-                empty={
-                  <EmptyState
-                    title="No mitigation line items yet"
-                    action={
-                      <EmptyStateButton
-                        icon={Plus}
-                        onClick={() =>
-                          edit(setMitigation)((xs) => [...xs, blank()])
-                        }
-                      >
-                        Add First Mitigation Item
-                      </EmptyStateButton>
-                    }
-                  />
-                }
+                empty="No mitigation line items yet"
               />
               <ItemSection
                 title="Restoration Line Items"
@@ -690,7 +669,7 @@ function ItemSection({
   items: LineItem[];
   setItems: (fn: (xs: LineItem[]) => LineItem[]) => void;
   filter: Filter;
-  empty?: ReactNode;
+  empty?: string;
 }) {
   const shown = items.filter((i) => filter === "all" || i.source === filter);
   const sensors = useSensors(
@@ -719,17 +698,21 @@ function ItemSection({
           ({items.length})
         </span>
         <div className="flex-1" />
-        <OutlineButton onClick={() => setItems((xs) => [...xs, blank()])}>
+        {/* Quiet text button: Add Rules is the only outlined button in this area */}
+        <button
+          onClick={() => setItems((xs) => [...xs, blank()])}
+          className="flex h-[28px] items-center gap-1 rounded-[6px] px-2 text-[12.5px] font-medium text-[#525252] hover:bg-[#f5f5f5] hover:text-[#0a0a0a]"
+        >
           <Plus className="size-3.5" /> {addLabel}
-        </OutlineButton>
+        </button>
       </div>
       {items.length === 0 && empty ? (
-        <div className="rounded-[10px] border border-dashed border-[#e5e5e5] py-6">
+        <div className="rounded-[8px] border border-dashed border-[#e5e5e5] py-3 text-center text-[12.5px] text-[#737373]">
           {empty}
         </div>
       ) : shown.length === 0 ? (
-        <div className="rounded-[10px] border border-dashed border-[#e5e5e5]">
-          <EmptyState title="No items match this filter" />
+        <div className="rounded-[8px] border border-dashed border-[#e5e5e5] py-3 text-center text-[12.5px] text-[#737373]">
+          No items match this filter
         </div>
       ) : (
         <DndContext
@@ -931,7 +914,7 @@ function Field({
 function StageProgress() {
   const steps = ["Image", "Damage", "Model", "QA"];
   return (
-    <span aria-label="Stage progress" className="flex shrink-0 items-center gap-2.5 pt-1.5 text-[12px]">
+    <span aria-label="Stage progress" className="flex shrink-0 items-center gap-2.5 text-[12px]">
       {steps.map((s, i) => {
         const current = i === steps.length - 1;
         return (
@@ -952,6 +935,30 @@ function StageProgress() {
         );
       })}
     </span>
+  );
+}
+
+/** Slim grey strip: the customer's note cut to one line, Show more opens the whole note. */
+function CustomerNote({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div
+      data-change="customer-notes"
+      className="flex items-start gap-2 rounded-[8px] bg-[#f5f5f5] px-3 py-2 text-[12.5px]"
+    >
+      <MessageSquare className="mt-[2px] size-3.5 shrink-0 text-[#737373]" />
+      <p className={cn("min-w-0 flex-1 leading-[1.5]", !open && "truncate")}>
+        <span className="font-medium text-[#0a0a0a]">Customer note:</span>{" "}
+        <span className="text-[#525252]">{text}</span>
+      </p>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="shrink-0 leading-[1.5] font-medium text-[#262626] underline decoration-[#a3a3a3] underline-offset-2 hover:decoration-[#262626]"
+      >
+        {open ? "Show less" : "Show more"}
+      </button>
+    </div>
   );
 }
 

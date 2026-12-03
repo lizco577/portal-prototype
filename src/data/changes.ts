@@ -217,7 +217,7 @@ export const FINAL_QA_CHANGES: Change[] = [
     code: 'D9',
     title: 'View ESX and customer notes',
     kind: 'New',
-    detail: "Under the header, on every tab: Notes from the customer with the end user's notes, and an Estimate file card with View ESX, so specialists don't need to open the Modelers tab.",
+    detail: "View ESX sits top right on the title line. Under the header, on every tab, a slim strip shows the end user's note on one line; Show more opens the rest. Specialists don't need to open the Modelers tab.",
     target: 'customer-notes',
   },
   {
@@ -261,7 +261,7 @@ export const FINAL_QA_CHANGES: Change[] = [
     'UX9',
     'fqa-header',
     'Quieter header',
-    'Under the title, one line of room details: room type, the claim as a link that opens in a new tab (it replaces View claim in new tab), carrier and SLA. Stage progress sits on the right in small grey text, with no border. Tabs are underlined like Labels / Review, and Line Items shows its count.',
+    'Under the title, one line: room type, the claim as a link that opens in a new tab (it replaces View claim in new tab), carrier, SLA, then the stage progress after a thin divider. Tabs are underlined like Labels / Review, and Line Items shows its count. Filters are quiet chips, the add buttons are text buttons next to each section title, so Add Rules is the only outlined button, and an empty section is one short line.',
     'room-details',
   ),
 ]
