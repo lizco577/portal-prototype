@@ -155,7 +155,7 @@ function PersonPicker({
               </span>
             </Item>
           ))}
-          {list.length === 0 && <div className="px-2 py-2 text-[12.5px] text-[#737373]">No one matches.</div>}
+          {list.length === 0 && <div className="px-2 py-2 text-[12.5px] text-[#737373] text-center">No one matches.</div>}
           <div className="my-[4px] h-px bg-[#e5e5e5]" />
           <Item onClick={() => pick(null)} selected={assigneeId == null}>
             <Avatar person={null} addIcon={false} />

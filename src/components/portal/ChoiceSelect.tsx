@@ -50,7 +50,7 @@ export function ChoiceSelect({
               {o === value && <Check className="size-3.5" />}
             </button>
           ))}
-          {options.length === 0 && <div className="px-2 py-2 text-[12.5px] text-[#737373]">No options</div>}
+          {options.length === 0 && <div className="px-2 py-2 text-[12.5px] text-[#737373] text-center">No options</div>}
         </div>
         {footer && <div className="border-t border-[#e5e5e5] p-1">{footer(() => setOpen(false))}</div>}
       </PopoverContent>

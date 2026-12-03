@@ -128,3 +128,21 @@
     @apply font-sans;
     }
 }
+/* Anything clickable shows a pointer */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='menuitem'],
+  [role='menuitemcheckbox'],
+  [role='option'],
+  [role='switch'],
+  [role='tab'],
+  a[href],
+  summary,
+  label[for],
+  select,
+  input[type='checkbox'],
+  input[type='file'] {
+    cursor: pointer;
+  }
+}

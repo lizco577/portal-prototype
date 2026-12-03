@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom'
-import { BadgeCheck, Check, Info, ListChecks, LoaderCircle, RefreshCw, RotateCw, TriangleAlert, X } from 'lucide-react'
+import { BadgeCheck, Check, Info, ListChecks, LoaderCircle, RefreshCw, RotateCw, X } from 'lucide-react'
+import { ClaimControl } from '@/components/portal/taskBits'
 import { AppShell } from '@/components/portal/AppShell'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -19,8 +20,9 @@ export default function ImageQA() {
   const { tasks, updateTask, showToast } = useStore()
   const task = tasks.find((t) => t.id === id)
   const [issues, setIssues] = useState<string[]>([])
-  // Q2: which flagged photos have been rotated, and the regenerate step.
-  const [rotated, setRotated] = useState<string[]>([])
+  // Q2: how far each photo has been turned (degrees), whether anything changed since the last cloud, and the regenerate step.
+  const [turns, setTurns] = useState<Record<string, number>>({})
+  const [dirty, setDirty] = useState(false)
   const [regen, setRegen] = useState<'idle' | 'running' | 'done'>('idle')
   if (!task)
     return (
@@ -35,33 +37,25 @@ export default function ImageQA() {
   const overview = photos.filter((p) => p.kind === 'overview')
   const damage = photos.filter((p) => p.kind === 'damage')
   const title = `${task.roomType[0].toUpperCase()}${task.roomType.slice(1)} with damages`
-  // Q2: in a sideways room, two camera views and one overview photo were taken on their side.
-  const flagged = task.sideways ? [photos[1].id, photos[3].id, photos[5].id] : []
-  const left = flagged.filter((pid) => !rotated.includes(pid))
-  const rotate = (pid: string) => setRotated((r) => (r.includes(pid) ? r : [...r, pid]))
+  const rotate = (pid: string) => {
+    setTurns((t) => ({ ...t, [pid]: (t[pid] ?? 0) + 90 }))
+    setDirty(true)
+    setRegen('idle')
+  }
   const regenerate = () => {
     setRegen('running')
     window.setTimeout(() => {
-      updateTask(task.id, { sideways: false })
-      setRotated([])
+      setDirty(false)
       setRegen('done')
       showToast('New point cloud ready. The room is back in Image QA.')
     }, 1800)
   }
-  const photoProps = (p: IqaPhoto) => ({
-    sideways: flagged.includes(p.id) && !rotated.includes(p.id),
-    rotated: flagged.includes(p.id) && rotated.includes(p.id),
-    onRotate: () => rotate(p.id),
-  })
+  const firstPhotoId = camera[0]?.id
+  const photoProps = (p: IqaPhoto) => ({ turn: turns[p.id] ?? 0, onRotate: () => rotate(p.id), firstRotate: p.id === firstPhotoId })
 
   const finish = (approved: boolean) => {
     updateTask(task.id, { status: 'Done', dueAt: null, claimedById: currentUserId })
     showToast(approved ? `Approved ${task.roomType}` : `Rejected ${task.roomType}`)
-    navigate('/')
-  }
-  const unclaim = () => {
-    updateTask(task.id, { claimedById: null, status: 'Not started' })
-    showToast(`Released ${task.type} · ${task.roomType}`)
     navigate('/')
   }
 
@@ -92,6 +86,17 @@ export default function ImageQA() {
               Start by dragging images in order as they would be seen around the room, then mark if there are any room issues.
             </p>
           </div>
+          {(dirty || regen === 'running') && (
+            <button
+              onClick={regenerate}
+              disabled={regen === 'running'}
+              data-testid="regenerate"
+              className="flex h-[35px] items-center gap-1.5 rounded-[7px] bg-[#171717] px-[13px] text-[12.5px] font-medium text-white hover:bg-[#262626] disabled:bg-[#525252]"
+            >
+              {regen === 'running' ? <LoaderCircle className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
+              {regen === 'running' ? 'Regenerating…' : 'Regenerate point cloud'}
+            </button>
+          )}
           <Popover>
             <PopoverTrigger asChild>
               <button className="flex h-[35px] items-center gap-[7px] rounded-[7px] border border-[#e5e5e5] bg-white px-[13px] text-[12.5px] font-medium hover:bg-[#fafafa]">
@@ -118,48 +123,7 @@ export default function ImageQA() {
           </Popover>
         </div>
 
-        {/* Q2: why the cloud is unusable, and the way out */}
-        {task.sideways && (
-          <div data-change="sideways-banner" className="flex items-start gap-3 rounded-[10px] border border-[#fed7aa] bg-[#fff7ed] px-4 py-3">
-            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-[#c2410c]" />
-            <div className="min-w-0 flex-1">
-              <div className="text-[13px] font-semibold text-[#0a0a0a]">
-                {left.length > 0
-                  ? `${flagged.length} photos are sideways, so the point cloud is unusable`
-                  : 'All photos are upright. Regenerate the point cloud to use them.'}
-              </div>
-              <p className="mt-0.5 text-[12.5px] leading-[1.5] text-[#525252]">
-                The point cloud is built by matching each photo to the next. Sideways photos don't line up with the others, so walls land in the wrong place and parts of the room are missing. Rotate the flagged photos, then regenerate.
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                onClick={() => setRotated(flagged)}
-                disabled={left.length === 0 || regen === 'running'}
-                className="flex h-[32px] items-center gap-1.5 rounded-[7px] border border-[#e5e5e5] bg-white px-3 text-[12.5px] font-medium hover:bg-[#fafafa] disabled:pointer-events-none disabled:text-[#a3a3a3]"
-              >
-                <RotateCw className="size-3.5" /> Rotate all {left.length > 0 ? left.length : ''}
-              </button>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span tabIndex={left.length ? 0 : -1} className="flex">
-                    <button
-                      onClick={regenerate}
-                      disabled={left.length > 0 || regen === 'running'}
-                      data-testid="regenerate"
-                      className="flex h-[32px] items-center gap-1.5 rounded-[7px] bg-[#171717] px-3 text-[12.5px] font-medium text-white hover:bg-[#262626] disabled:pointer-events-none disabled:bg-[#e5e5e5] disabled:text-[#a3a3a3]"
-                    >
-                      {regen === 'running' ? <LoaderCircle className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
-                      {regen === 'running' ? 'Regenerating…' : 'Regenerate point cloud'}
-                    </button>
-                  </span>
-                </TooltipTrigger>
-                {left.length > 0 && <TooltipContent>Rotate the {left.length} flagged photo{left.length > 1 ? 's' : ''} first</TooltipContent>}
-              </Tooltip>
-            </div>
-          </div>
-        )}
-        {regen === 'done' && !task.sideways && (
+        {regen === 'done' && (
           <div className="flex items-center gap-2 rounded-[10px] border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-2.5 text-[12.5px] text-[#15803d]">
             <Check className="size-3.5" /> Point cloud regenerated from the rotated photos. Check it, then approve or reject as usual.
           </div>
@@ -172,8 +136,6 @@ export default function ImageQA() {
               <div className="flex flex-col items-center gap-2 text-[12.5px] text-white/80">
                 <LoaderCircle className="size-5 animate-spin" /> Regenerating point cloud…
               </div>
-            ) : task.sideways ? (
-              <BrokenPointCloud />
             ) : (
               <PointCloud />
             )}
@@ -195,16 +157,15 @@ export default function ImageQA() {
         </Section>
         <Section title="Damage Images">
           {damage.map((p) => (
-            <Photo key={p.id} photo={p} className="h-[100px] w-[150px]" />
+            <Photo key={p.id} photo={p} className="h-[100px] w-[150px]" {...photoProps(p)} />
           ))}
         </Section>
 
         {/* Footer actions */}
         <div className="sticky bottom-0 -mx-[17px] flex items-center gap-2 border-t border-[#e5e5e5] bg-white px-[17px] py-3">
-          <button onClick={unclaim} className="h-[32px] rounded-[7px] border border-[#e5e5e5] px-3 text-[12.5px] font-medium hover:bg-[#fafafa]">
-            Unclaim
-          </button>
           <div className="flex-1" />
+          {/* Claim / Unclaim: same place on every task page, just before the main actions */}
+          <ClaimControl task={task} onUnclaimed={() => navigate('/')} />
           <button
             onClick={() => finish(false)}
             className="flex h-[32px] items-center gap-1.5 rounded-[7px] bg-[#fca5a5] px-3 text-[12.5px] font-medium text-white hover:bg-[#f87171]"
@@ -233,36 +194,30 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 }
 
 /** Placeholder room photo. Auto-passed photos get a small icon; the confidence only shows on hover.
- * Q2: a sideways photo shows the room turned on its side, with a Sideways tag and its own rotate button. */
+ * Q2: every photo has its own rotate button on hover; each click turns it a quarter. */
 function Photo({
   photo: p,
   className,
   caption,
   first,
-  sideways,
-  rotated,
+  turn = 0,
   onRotate,
+  firstRotate,
 }: {
   photo: IqaPhoto
   className?: string
   caption?: boolean
   first?: boolean
-  sideways?: boolean
-  rotated?: boolean
+  turn?: number
   onRotate?: () => void
+  firstRotate?: boolean
 }) {
+  const sideways = turn % 180 !== 0
   return (
-    <div
-      className={cn(
-        'relative shrink-0 overflow-hidden rounded-[6px] border bg-white p-1',
-        sideways ? 'border-[#fb923c] outline-[1.5px] outline-[#fb923c] outline-solid' : 'border-[#e5e5e5]',
-        className,
-      )}
-      data-testid={sideways ? 'sideways-photo' : undefined}
-    >
+    <div className={cn('group relative shrink-0 overflow-hidden rounded-[6px] border border-[#e5e5e5] bg-white p-1', className)}>
       <div className="relative size-full overflow-hidden rounded-[3px]" style={{ background: p.tone }}>
-        {/* simple room: back wall, floor, a door and a window. Turned 90° when the photo is sideways. */}
-        <div className={cn('absolute inset-0 transition-transform duration-300', sideways && 'scale-[1.6] rotate-90')}>
+        {/* simple room: back wall, floor, a door and a window, turned by the rotate button */}
+        <div className="absolute inset-0 transition-transform duration-300" style={{ transform: `rotate(${turn}deg)${sideways ? ' scale(1.6)' : ''}` }}>
           <div className="absolute inset-x-0 bottom-0 h-[28%] bg-black/10" />
           <div className="absolute top-[22%] right-[14%] h-[52%] w-[16%] rounded-[2px] bg-white/70" />
           <div className="absolute top-[20%] left-[16%] h-[26%] w-[24%] rounded-[2px] bg-[#e7eef5]/90" />
@@ -271,29 +226,22 @@ function Photo({
           <div className="absolute inset-x-0 bottom-0 bg-black/45 px-1.5 py-1 text-center text-[9.5px] leading-tight break-all text-white">{p.id}</div>
         )}
       </div>
-      {sideways && (
-        <>
-          <span className="absolute top-2 left-2 rounded-full bg-[#c2410c] px-2 py-[2px] text-[10.5px] font-semibold text-white">Sideways</span>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={onRotate}
-                aria-label="Rotate this photo"
-                className="absolute top-2 right-2 flex size-[26px] items-center justify-center rounded-full bg-white text-[#0a0a0a] shadow-[0px_1px_3px_rgba(0,0,0,0.25)] hover:bg-[#f5f5f5]"
-              >
-                <RotateCw className="size-3.5" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>Rotate this photo</TooltipContent>
-          </Tooltip>
-        </>
+      {onRotate && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              onClick={onRotate}
+              aria-label="Rotate this photo"
+              data-change={firstRotate ? 'rotate-photo' : undefined}
+              className="absolute top-2 right-2 flex size-[26px] items-center justify-center rounded-full bg-white text-[#0a0a0a] opacity-0 shadow-[0px_1px_3px_rgba(0,0,0,0.25)] transition-opacity group-hover:opacity-100 hover:bg-[#f5f5f5] focus-visible:opacity-100"
+            >
+              <RotateCw className="size-3.5" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>Rotate this photo</TooltipContent>
+        </Tooltip>
       )}
-      {rotated && (
-        <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-white px-2 py-[2px] text-[10.5px] font-medium text-[#15803d] shadow-[0px_1px_3px_rgba(0,0,0,0.2)]">
-          <Check className="size-3" /> Rotated
-        </span>
-      )}
-      {p.autoPassed && !sideways && !rotated && (
+      {p.autoPassed && (
         <Tooltip>
           <TooltipTrigger asChild>
             <span
@@ -312,25 +260,6 @@ function Photo({
           </TooltipContent>
         </Tooltip>
       )}
-    </div>
-  )
-}
-
-/** Q2: what a cloud built from sideways photos looks like: walls in pieces, at the wrong angles, with gaps. */
-function BrokenPointCloud() {
-  return (
-    <div className="flex flex-col items-center gap-3">
-      <svg viewBox="0 0 300 200" className="h-[240px] opacity-90">
-        <polygon points="70,70 120,58 118,120 72,128" fill="#e9e2d3" />
-        <polygon points="150,30 205,48 196,92 146,80" fill="#cfc6b4" transform="rotate(38 175 60)" />
-        <polygon points="160,120 230,112 236,150 170,160" fill="#bdb5a5" transform="rotate(-24 200 135)" />
-        <polygon points="96,140 132,134 130,170 98,176" fill="#cfc6b4" transform="rotate(64 114 155)" />
-        <rect x="214" y="70" width="14" height="44" fill="#f4f1ea" transform="rotate(90 221 92)" />
-        {Array.from({ length: 70 }, (_, i) => (
-          <circle key={i} cx={40 + ((i * 53) % 230)} cy={20 + ((i * 37) % 165)} r={0.9 + (i % 3) * 0.4} fill="#e9e2d3" opacity={0.35 + (i % 4) * 0.12} />
-        ))}
-      </svg>
-      <div className="rounded-full bg-white/10 px-3 py-1 text-[11.5px] text-white/80">Unusable: walls don't line up</div>
     </div>
   )
 }

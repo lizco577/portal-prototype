@@ -13,7 +13,40 @@ export type Change = {
    * any other value asks the page to open that modal (e.g. 'materials').
    */
   opens?: string
+  /** With opens: 'click', the element to press when it isn't the outlined one (e.g. a menu's trigger). */
+  press?: string
+  /** Small grey tags to the right of the title */
+  tags?: Tag[]
+  /** Design improvements (not in the PRD) are listed in their own group under the PRD rows. */
+  design?: boolean
 }
+
+export type Tag = 'Team lead+' | 'Already in the portal'
+
+// Design improvements (not in the PRD). Each page lists the ones that apply to it.
+const D = (id: string, title: string, detail: string, target: string): Change => ({ id: `x-${id}`, code: '', title, kind: 'Changed', detail, target, design: true })
+const WHOLE_ROW = D('row', 'Whole row opens the task', 'Clicking anywhere on a row opens it without claiming it.', 'task-row')
+const TYPE_FILTER = D('type', 'Task Type filter', 'Shows the task types to pick from, without less than / more than options.', 'type-filter')
+const FILTER_MENUS = D('menus', 'Filters and dropdowns', 'Cleaner filter menus and dropdowns across the table.', 'filters-button')
+const CLAIM_ICON = D('icon', 'Claim icon', 'The lock is replaced with a hand icon.', 'claim-button')
+const CLAIM_PLACE = D('place', 'Claim and Unclaim in one place', 'Same position on every task page.', 'claim-control')
+const ONE_TASK = (target: string) => D(`one-${target}`, 'One task at a time', 'You can only claim one task at a time.', target)
+const POINTER = D('pointer', 'Pointer cursor', 'Anything clickable, like the summary cards, shows a pointer.', 'summary-cards')
+const EMPTY = D('empty', 'Empty states', 'Centered, with one compact action.', 'empty-state')
+const TASK_PAGE_DESIGN = [CLAIM_PLACE, ONE_TASK('claim-control')]
+
+/** Header rows, shown on every page that has a What's changed panel. */
+export const HEADER_CHANGES: Change[] = [
+  {
+    id: 'n1',
+    code: 'N1',
+    title: 'Notifications',
+    kind: 'New',
+    detail: 'The bell shows a dot when something is unread. Click it for the list, newest first; click one to open its task. Mark all as read at the top, Notification settings at the bottom. Sending a review request adds one.',
+    target: 'notifications',
+    opens: 'click',
+  },
+]
 
 export const TASK_LIST_CHANGES: Change[] = [
   {
@@ -49,6 +82,26 @@ export const TASK_LIST_CHANGES: Change[] = [
     detail: 'Star a single task to mark it priority: the star turns black and the task moves to the top of the list. Click the star in the table header to mark whole customers as priority. Filterable from the Filters menu.',
     target: 'priority-settings',
     opens: 'click',
+    tags: ['Team lead+'],
+  },
+  {
+    id: 'd11-types',
+    code: 'D11',
+    title: 'Priority by task type',
+    kind: 'New',
+    detail: 'Priority settings has a second section, Task types. Mark a whole task type as priority, for example Remodel or Ready for Review, and its tasks get the star automatically, the same as priority customers.',
+    target: 'priority-types',
+    press: 'priority-settings',
+    opens: 'click',
+    tags: ['Team lead+'],
+  },
+  {
+    id: 'm1',
+    code: 'M1',
+    title: 'Labeling indicator',
+    kind: 'New',
+    detail: 'Modelling rows show a small icon after the task type: a grey check when damage labeling is done, a dashed circle when it isn\'t yet. Hover for the words. Modelers can claim either way.',
+    target: 'labeling-indicator',
   },
   {
     id: 'd7',
@@ -66,6 +119,13 @@ export const TASK_LIST_CHANGES: Change[] = [
     detail: 'Lock icon replaced with a clear Claim button, only on unclaimed tasks.',
     target: 'claim-button',
   },
+  WHOLE_ROW,
+  TYPE_FILTER,
+  FILTER_MENUS,
+  CLAIM_ICON,
+  ONE_TASK('claim-button'),
+  POINTER,
+  EMPTY,
 ]
 
 export const DAMAGE_LABELING_CHANGES: Change[] = [
@@ -76,6 +136,7 @@ export const DAMAGE_LABELING_CHANGES: Change[] = [
     kind: 'Changed',
     detail: 'Drawing stays on after each shape until Esc. The hint sits on the photo.',
     target: 'draw-hint',
+    tags: ['Already in the portal'],
   },
   {
     id: 'l7',
@@ -92,6 +153,7 @@ export const DAMAGE_LABELING_CHANGES: Change[] = [
     kind: 'Changed',
     detail: '"Complete" renamed to "Finish labeling", next to one "No damage, next photo" button that reads "Next photo" once the photo has labels. The bar stays fixed and the same under both tabs.',
     target: 'photo-buttons',
+    tags: ['Already in the portal'],
   },
   {
     id: 'l6',
@@ -103,22 +165,35 @@ export const DAMAGE_LABELING_CHANGES: Change[] = [
     opens: 'click',
   },
   {
+    id: 'l6-empty',
+    code: 'L6',
+    title: 'Review empty state',
+    kind: 'New',
+    detail: 'Before anyone is asked, the Review tab says "Not sure about this room?" with one Choose a teammate button that opens the teammate list. Once you pick someone, the comment box shows. The Review tab is always next to Labels, and "Not sure? Ask for review" under the questions opens it.',
+    target: 'empty-state',
+    opens: 'send-for-review',
+  },
+  {
     id: 'l4',
     code: 'L4',
     title: 'Space to draw',
     kind: 'New',
     detail: 'Press Space to start a new shape, the same as clicking the photo. The hint on the photo says so.',
     target: 'draw-hint',
+    tags: ['Already in the portal'],
   },
   {
     id: 'l1',
     code: 'L1',
     title: 'Materials',
     kind: 'Changed',
-    detail: 'Materials open in a modal. One box searches and adds: type a new name and press Enter to create it. Rename, delete, and sort A to Z, Most used or by drag.',
+    detail: 'Materials open in a modal. One box searches and adds: type a new name and press Enter to create it. Rename, delete, and sort A to Z, Most used or by drag. Only team lead and above can add, rename or delete; use Role above to see the specialist view. Typing a name close to an existing one, like "Tile floor" when "Tile" exists, lists the similar materials and still lets you add it.',
     target: 'manage-materials',
     opens: 'materials',
+    tags: ['Team lead+'],
   },
+  ...TASK_PAGE_DESIGN,
+  EMPTY,
 ]
 
 export const IMAGE_QA_CHANGES: Change[] = [
@@ -133,20 +208,29 @@ export const IMAGE_QA_CHANGES: Change[] = [
   {
     id: 'q2',
     code: 'Q2',
-    title: 'Rotate and regenerate',
+    title: 'Rotate a photo',
     kind: 'New',
-    detail: 'Sideways photos are flagged, with a note on why the point cloud is unusable. Rotate all flagged photos at once or one at a time, then Regenerate point cloud. The room comes back to Image QA with the new cloud. Open the bedroom or kitchen Image QA task to see it.',
-    target: 'sideways-banner',
+    detail: 'Every photo has its own small rotate button on hover. Once any photo has been rotated, Regenerate point cloud shows at the top. The rest of the flow is the same.',
+    target: 'rotate-photo',
   },
+  ...TASK_PAGE_DESIGN,
 ]
 
 export const FINAL_QA_CHANGES: Change[] = [
   {
+    id: 'd9-esx',
+    code: 'D9',
+    title: 'View ESX and customer notes',
+    kind: 'New',
+    detail: "The Line Items tab starts with View ESX and the end user's notes, so specialists don't need to open the Modelers tab.",
+    target: 'customer-notes',
+  },
+  {
     id: 'd9',
     code: 'D9',
-    title: 'Modeler-only buttons',
+    title: 'Download buttons hidden',
     kind: 'Changed',
-    detail: 'On the Modelers tab, claim specialists no longer see Download Instructions or Download Modeling Files. Modelers keep all five buttons. Use Viewing as at the top to compare.',
+    detail: 'The Modelers tab no longer shows Download Instructions or Download Modeling Files. View FML, View ESX and Request Remodeling stay.',
     target: 'modelers-tab',
     opens: 'click',
   },
@@ -155,7 +239,7 @@ export const FINAL_QA_CHANGES: Change[] = [
     code: 'F4',
     title: 'Remodel history',
     kind: 'New',
-    detail: 'A room back from a remodel shows a Remodeled tag in the header and the note the claim specialist sent with the request. Open the dining QA task to see it.',
+    detail: 'A room back from a remodel shows the note the claim specialist sent with the request, at the top of Line Items. Open the dining Final QA task to see it.',
     target: 'remodel-note',
   },
   {
@@ -163,18 +247,21 @@ export const FINAL_QA_CHANGES: Change[] = [
     code: 'F5',
     title: 'Ready for Review',
     kind: 'New',
-    detail: 'Set a task to Ready for Review instead of approving it. Approve then reads Waiting on reviewer until a reviewer signs off. The status shows in the task list and the Status filter. Use Reviewer above to sign off.',
+    detail: 'Ready for Review sits next to Approve Task. Setting it means a reviewer signs off before the task can be approved: Approve Task reads Waiting on reviewer until then. Use Reviewer above to sign off.',
     target: 'ready-for-review',
   },
   {
     id: 'f2',
     code: 'F2',
-    title: 'Rule sorting',
-    kind: 'New',
-    detail: 'When adding line items, the rule list sorts A to Z or Most used.',
-    target: 'add-line-items',
+    title: 'Rule search',
+    kind: 'Changed',
+    detail: 'Rule search already added by Adam.',
+    target: 'add-rules',
     opens: 'click',
+    tags: ['Already in the portal'],
   },
+  ...TASK_PAGE_DESIGN,
+  EMPTY,
 ]
 
 export const MODELING_CHANGES: Change[] = [
@@ -194,6 +281,7 @@ export const MODELING_CHANGES: Change[] = [
     detail: "Claiming a Modelling task also claims the Image QA task for the same room, so the room stays with one modeler. Claim the bedroom, dining or living Modelling task in the list and its Image QA row shows you under Claimed by.",
     target: 'claim-modeling',
   },
+  ...TASK_PAGE_DESIGN,
 ]
 
 export const RULE_SETS_CHANGES: Change[] = [

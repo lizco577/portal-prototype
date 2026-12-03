@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { Avatar } from "@/components/portal/assignee";
+import { EmptyState, EmptyStateButton } from "@/components/portal/EmptyState";
 import {
   Popover,
   PopoverContent,
@@ -67,6 +68,11 @@ export function ReviewPanel({ taskId }: { taskId: string }) {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [review.items.length]);
 
+  // Picking a teammate from the empty state brings up the comment box, ready to type.
+  useEffect(() => {
+    if (stage === 1 && review.reviewerId) boxRef.current?.focus();
+  }, [review.reviewerId, stage]);
+
   const canSend = !!text.trim() && !(stage === 1 && !review.reviewerId);
   const send = () => {
     if (!canSend) return;
@@ -81,6 +87,22 @@ export function ReviewPanel({ taskId }: { taskId: string }) {
       : stage === 1
         ? `Ask ${reviewer!.name.split(" ")[0]} your question`
         : "Reply…";
+
+  // L6: before anyone is asked, the tab is just an empty state with one button that opens the teammate list.
+  if (stage === 1 && !reviewer && review.items.length === 0)
+    return (
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto">
+        <EmptyState
+          title="Not sure about this room?"
+          line="Ask a teammate to take a look."
+          action={
+            <ReviewerPicker selectedId={null} align="center" onPick={(id) => setReviewer(taskId, id)}>
+              <EmptyStateButton icon={UserRoundPlus}>Choose a teammate</EmptyStateButton>
+            </ReviewerPicker>
+          }
+        />
+      </div>
+    );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -383,7 +405,9 @@ function ReviewerPicker({
   selectedId,
   onPick,
   children,
+  align = "end",
 }: {
+  align?: "start" | "center" | "end";
   selectedId: string | null;
   onPick: (id: string) => void;
   children: React.ReactNode;
@@ -403,7 +427,7 @@ function ReviewerPicker({
       }}
     >
       <PopoverTrigger asChild>{children}</PopoverTrigger>
-      <PopoverContent align="end" className="w-[260px] gap-0 p-[6px]">
+      <PopoverContent align={align} className="w-[260px] gap-0 p-[6px]">
         <div className="mb-1 flex items-center gap-2 rounded-md border border-[#e5e5e5] px-[10px] py-[6px]">
           <Search className="size-3.5 text-[#a3a3a3]" />
           <input
@@ -437,7 +461,7 @@ function ReviewerPicker({
           </button>
         ))}
         {shown.length === 0 && (
-          <div className="px-2 py-3 text-[12.5px] text-[#737373]">
+          <div className="px-2 py-3 text-center text-[12.5px] text-[#737373]">
             No teammates match.
           </div>
         )}

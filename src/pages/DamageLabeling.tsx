@@ -18,7 +18,9 @@ import {
 } from 'lucide-react'
 import { AppShell } from '@/components/portal/AppShell'
 import { ChoiceSelect } from '@/components/portal/ChoiceSelect'
-import { MaterialsDialog } from '@/components/portal/MaterialsDialog'
+import { MaterialsDialog, RoleSwitcher } from '@/components/portal/MaterialsDialog'
+import { EmptyState } from '@/components/portal/EmptyState'
+import { ClaimControl } from '@/components/portal/taskBits'
 import { WHATS_CHANGED_OPEN } from '@/components/portal/ChangesPanel'
 import { ReviewPanel, ReviewStateSwitcher } from '@/components/portal/ReviewPanel'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -187,7 +189,12 @@ export default function DamageLabeling() {
   return (
     <AppShell
       changes={DAMAGE_LABELING_CHANGES}
-      annotations={<ReviewStateSwitcher taskId={id} />}
+      annotations={
+        <>
+          <ReviewStateSwitcher taskId={id} />
+          <RoleSwitcher />
+        </>
+      }
       crumbs={[
         { label: 'Tasks', to: '/' },
         { label: task.roomId, to: '/' },
@@ -357,7 +364,7 @@ export default function DamageLabeling() {
         </div>
 
         {/* Label panel */}
-        <div className="flex min-h-0 w-[38%] max-w-[380px] min-w-[340px] shrink-0 flex-col rounded-[10px] border border-[#e5e5e5] bg-white">
+        <div className="flex min-h-0 w-[38%] max-w-[420px] min-w-[380px] shrink-0 flex-col rounded-[10px] border border-[#e5e5e5] bg-white">
           <div className="flex shrink-0 flex-col gap-[14px] px-[14px] pt-4">
             <div className="flex flex-col gap-1 leading-normal">
               <div className="flex gap-[5px]">
@@ -382,12 +389,7 @@ export default function DamageLabeling() {
           ) : (
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-[14px] py-4">
             {photo.labels.length === 0 ? (
-              <div className="flex flex-col gap-1.5">
-                <div className="flex items-center gap-2 text-[12.5px] text-[#262626]">
-                  <ImageOff className="size-3.5" /> No damage labeled on this photo
-                </div>
-                <div className="text-[12px] text-[#737373]">If you see damage, click on the photo to draw around it.</div>
-              </div>
+              <EmptyState icon={ImageOff} title="No damage labeled on this photo" line="If you see damage, click on the photo to draw around it." />
             ) : (
               <div className="flex flex-col gap-2">
                 {photo.labels.map((l) => {
@@ -422,7 +424,7 @@ export default function DamageLabeling() {
                                 >
                                   <Settings className="size-3.5" />
                                   <span className="flex-1">Manage materials</span>
-                                  <span className="text-[11px] text-[#a3a3a3]">Admins</span>
+                                  <span className="text-[11px] text-[#a3a3a3]">Team lead+</span>
                                 </button>
                               )}
                             />
@@ -448,11 +450,14 @@ export default function DamageLabeling() {
           )}
 
           {/* Fixed action bar: the same under both tabs, as in "UI DL · Draw · L5" */}
-          <div className="flex gap-2 border-t border-[#e5e5e5] px-[14px] py-3" data-change="photo-buttons">
+          <div className="flex gap-2 border-t border-[#e5e5e5] px-[14px] py-3">
+            {/* Claim / Unclaim: same place on every task page, just before the main actions */}
+            <ClaimControl task={task} onUnclaimed={() => navigate('/')} />
+            <div className="flex flex-1 gap-2" data-change="photo-buttons">
             <button
               onClick={nextPhoto}
               className={cn(
-                'h-[34px] flex-1 rounded-[8px] px-3 text-[12.5px] font-medium whitespace-nowrap',
+                'h-[34px] flex-1 rounded-[8px] px-2.5 text-[12.5px] font-medium whitespace-nowrap',
                 photo.labels.length ? 'border border-[#e5e5e5] bg-white text-[#171717] hover:bg-[#fafafa]' : 'bg-[#171717] text-white hover:bg-[#262626]',
               )}
             >
@@ -464,7 +469,7 @@ export default function DamageLabeling() {
                   <button
                     onClick={finish}
                     disabled={!allDone}
-                    className="h-[34px] flex-1 rounded-[8px] bg-[#171717] px-3 text-[12.5px] font-medium whitespace-nowrap text-white hover:bg-[#262626] disabled:pointer-events-none disabled:bg-[#e5e5e5] disabled:text-[#a3a3a3]"
+                    className="h-[34px] flex-1 rounded-[8px] bg-[#171717] px-2.5 text-[12.5px] font-medium whitespace-nowrap text-white hover:bg-[#262626] disabled:pointer-events-none disabled:bg-[#e5e5e5] disabled:text-[#a3a3a3]"
                   >
                     Finish labeling
                   </button>
@@ -472,6 +477,7 @@ export default function DamageLabeling() {
               </TooltipTrigger>
               {!allDone && <TooltipContent>Label or mark all {photos.length} photos first ({photos.length - doneCount} left)</TooltipContent>}
             </Tooltip>
+            </div>
           </div>
         </div>
       </div>

@@ -70,7 +70,7 @@ export function FilterList({ col, options, counts, selected, onChange }: ListPro
           </Row>
         </Fragment>
       ))}
-      {shown.length === 0 && <div className="px-2 py-3 text-[12.5px] text-[#737373]">No room types match.</div>}
+      {shown.length === 0 && <div className="px-2 py-3 text-[12.5px] text-[#737373] text-center">No room types match.</div>}
       {selected.length > 0 && (
         <>
           <div className="my-[2px] h-px bg-[#e5e5e5]" />

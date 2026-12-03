@@ -31,6 +31,8 @@ export type Task = {
   sideways: boolean
   /** F5: a reviewer signed off a Ready for Review task */
   reviewerSignedOff: boolean
+  /** M1: Modelling only. Damage labeling for this room is done. */
+  damageLabeled: boolean
 }
 
 // Small seeded generator so IDs stay the same on every load.
@@ -59,14 +61,14 @@ const seeds: Seed[] = [
   ['Damage Labeling', 'closet', 'State Farm', 'In review', 1860, 'aatencio', 'Nov 22, 2026', 'ecohen'],
   ['Modelling', 'bedroom', 'USAA', 'Not started', 2940, null, 'Nov 22, 2026'],
   ['Remodel', 'bathroom', 'Allstate', 'Not started', 3240, null, 'Nov 21, 2026'],
-  ['QA', 'bathroom', 'hostalabs', 'Done', null, 'ecohen', 'Nov 18, 2026'],
+  ['QA', 'bathroom', 'hostalabs', 'Ready for Review', 300, 'aatencio', 'Nov 18, 2026'],
   ['Damage Labeling', 'kitchen', 'Allstate', 'In Progress', -95, 'rpatel', 'Nov 20, 2026'],
   ['Modelling', 'basement', 'USAA', 'Not started', -310, 'lmoreno', 'Nov 19, 2026'],
   ['ImageQA', 'bedroom', 'State Farm', 'Not started', -12, null, 'Nov 21, 2026'],
   ['Damage Labeling', 'living', 'Liberty Mutual', 'In review', 18, 'jaguda', 'Nov 22, 2026', 'aatencio'],
   ['QA', 'kitchen', 'USAA', 'In review', 55, 'aatencio', 'Nov 21, 2026', 'jaguda'],
   ['Remodel', 'hallway', 'hostalabs', 'Not started', 75, null, 'Nov 22, 2026'],
-  ['Modelling', 'kitchen', 'USAA', 'In Progress', 110, 'aatencio', 'Nov 20, 2026'],
+  ['Modelling', 'kitchen', 'USAA', 'Not started', 110, 'aatencio', 'Nov 20, 2026'],
   ['Damage Labeling', 'bathroom', 'State Farm', 'In Progress', 165, 'aatencio', 'Nov 23, 2026'],
   ['ImageQA', 'dining', 'Allstate', 'Not started', 190, null, 'Nov 23, 2026'],
   ['Modelling', 'garage', 'Liberty Mutual', 'In review', 260, 'lmoreno', 'Nov 22, 2026', 'rpatel'],
@@ -109,6 +111,9 @@ const REMODEL_NOTES: Record<number, string> = {
 // Q2: Image QA tasks whose point cloud is unusable because some photos were taken sideways.
 const SIDEWAYS = new Set([12, 23])
 
+// M1: Modelling tasks whose room has finished damage labeling.
+const LABELED = new Set([4, 11, 19, 27])
+
 // M2: [modelling task, image QA task] that belong to the same room.
 const SAME_ROOM: [number, number][] = [
   [7, 12],
@@ -134,6 +139,7 @@ export function buildTasks(now: number): Task[] {
     remodelNote: REMODEL_NOTES[i] ?? null,
     sideways: SIDEWAYS.has(i),
     reviewerSignedOff: false,
+    damageLabeled: LABELED.has(i),
   }))
   for (const [m, q] of SAME_ROOM) {
     const { roomId, claimId, org, claimOpened } = tasks[m]
@@ -144,3 +150,21 @@ export function buildTasks(now: number): Task[] {
 
 /** The Image QA task for the same room as this task, if there is one. */
 export const imageQaFor = (tasks: Task[], t: Task) => tasks.find((x) => x.type === 'ImageQA' && x.roomId === t.roomId && x.id !== t.id) ?? null
+
+/** The page each task type opens. */
+export const taskPath = (t: Task): string => {
+  switch (t.type) {
+    case 'Damage Labeling':
+      return `/tasks/${t.id}/draw`
+    case 'ImageQA':
+      return `/tasks/${t.id}/image-qa`
+    case 'QA':
+      return `/tasks/${t.id}/final-qa`
+    case 'Modelling':
+    case 'Remodel':
+      return `/tasks/${t.id}/modeling`
+  }
+}
+
+/** "Final QA" for QA tasks, otherwise the type as it reads in the list. */
+export const typeLabel = (t: Task) => (t.type === 'QA' ? 'Final QA' : t.type)

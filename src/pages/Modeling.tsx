@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Check, ChevronDown, ChevronUp, CircleAlert, Download, Hand, Image as ImageIcon, Info, Upload, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, CircleAlert, Download, Image as ImageIcon, Info, Upload, X } from 'lucide-react'
 import { AppShell } from '@/components/portal/AppShell'
-import { capitalize, CopyButton, PHOTO_TONES, RemodelNote, RoomPhoto, UnderlineTab } from '@/components/portal/taskBits'
+import { capitalize, ClaimControl, CopyButton, PHOTO_TONES, RemodelNote, RoomPhoto, UnderlineTab } from '@/components/portal/taskBits'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { MODELING_CHANGES } from '@/data/changes'
 import { personById } from '@/data/people'
@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils'
 export default function Modeling() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
-  const { tasks, updateTask, claimTask, showToast } = useStore()
+  const { tasks } = useStore()
   const task = tasks.find((t) => t.id === id)
   const [tab, setTab] = useState<'info' | 'cloud'>('info')
   const [errorsOpen, setErrorsOpen] = useState(true)
@@ -35,16 +35,6 @@ export default function Modeling() {
   const claimer = personById(task.claimedById)
   const iqa = task.type === 'Modelling' ? imageQaFor(tasks, task) : null
   const iqaClaimer = personById(iqa?.claimedById)
-
-  const claim = () => {
-    const { alsoClaimed } = claimTask(task.id)
-    showToast(alsoClaimed ? `Claimed ${task.type} · ${task.roomType}, and its Image QA` : `Claimed ${task.type} · ${task.roomType}`)
-  }
-  const unclaim = () => {
-    updateTask(task.id, { claimedById: null, status: 'Not started' })
-    showToast(`Released ${task.type} · ${task.roomType}`)
-    navigate('/')
-  }
 
   return (
     <AppShell
@@ -121,15 +111,6 @@ export default function Modeling() {
                 <p className="text-[12.5px] text-[#737373]">Download instructions or upload your modeling work</p>
               </div>
               <div className="flex flex-wrap gap-2">
-                {!claimer && (
-                  <button
-                    data-change="claim-modeling"
-                    onClick={claim}
-                    className="flex h-[34px] items-center gap-1.5 rounded-[7px] border border-[#171717] bg-white px-3 text-[12.5px] font-medium hover:bg-[#fafafa]"
-                  >
-                    <Hand className="size-3.5" /> Claim
-                  </button>
-                )}
                 <ActionButton icon={Download} label="Instructions ZIP" />
                 <ActionButton icon={ImageIcon} label="Download Images" />
                 <ActionButton icon={Upload} label="Upload Modeling" dark />
@@ -179,11 +160,10 @@ export default function Modeling() {
             Tasks Queue
           </button>
           <div className="flex-1" />
-          {claimer && (
-            <button onClick={unclaim} className="h-[32px] rounded-[7px] border border-[#e5e5e5] px-3 text-[12.5px] font-medium hover:bg-[#fafafa]">
-              Unclaim
-            </button>
-          )}
+          {/* Claim / Unclaim: same place on every task page. M2: claiming here also claims the room's Image QA. */}
+          <span className="flex" data-change={claimer ? undefined : 'claim-modeling'}>
+            <ClaimControl task={task} onUnclaimed={() => navigate('/')} />
+          </span>
         </div>
       </div>
     </AppShell>

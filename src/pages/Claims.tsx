@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { AppShell } from '@/components/portal/AppShell'
+import { EmptyState } from '@/components/portal/EmptyState'
 import { PHOTO_TONES, RoomPhoto, capitalize } from '@/components/portal/taskBits'
 import { buildClaims, type Claim } from '@/data/claims'
 import { useStore } from '@/lib/store'
@@ -119,8 +120,8 @@ export function ClaimsList({ base }: { base: '/claims' | '/org/claims' }) {
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-8 text-center text-[#737373]">
-                    No claims match.
+                  <td colSpan={6}>
+                    <EmptyState title="No claims match" line="Check the claim ID, or clear the search." />
                   </td>
                 </tr>
               )}

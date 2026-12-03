@@ -99,7 +99,7 @@ export function RuleSetDetail() {
   if (!ruleset)
     return (
       <Page crumbs={[{ label: 'Rule Sets', to: '/rule-sets' }]}>
-        <div className="text-[13px] text-[#737373]">This ruleset doesn't exist in the mock data.</div>
+        <div className="text-[13px] text-[#737373] text-center">This ruleset doesn't exist in the mock data.</div>
       </Page>
     )
 
@@ -320,7 +320,7 @@ function ImportRules({
                         <ChevronDown className="size-4" />
                       </div>
                     ))}
-                    {list.length === 0 && <div className="text-[13px] text-[#737373]">No {c.toLowerCase()} rules in {from.name}.</div>}
+                    {list.length === 0 && <div className="text-[13px] text-[#737373] text-center">No {c.toLowerCase()} rules in {from.name}.</div>}
                   </div>
                 )}
               </div>
@@ -369,7 +369,7 @@ export function RuleEditor() {
   if (!ruleset || !rule || !items)
     return (
       <Page crumbs={[{ label: 'Rule Sets', to: '/rule-sets' }]}>
-        <div className="text-[13px] text-[#737373]">This rule doesn't exist in the mock data.</div>
+        <div className="text-[13px] text-[#737373] text-center">This rule doesn't exist in the mock data.</div>
       </Page>
     )
 

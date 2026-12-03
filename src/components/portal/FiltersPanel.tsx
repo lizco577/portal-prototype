@@ -58,6 +58,7 @@ export function FiltersPanel({
     >
       <PopoverTrigger asChild>
         <button
+          data-change="filters-button"
           className={cn(
             'flex h-[35px] shrink-0 items-center gap-[7px] rounded-[7px] border bg-white pr-[14px] pl-[13px] text-[12.5px] font-medium whitespace-nowrap hover:bg-[#fafafa]',
             activeCount > 0 ? 'border-[#a3a3a3]' : 'border-[#e5e5e5]',

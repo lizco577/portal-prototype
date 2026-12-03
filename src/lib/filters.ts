@@ -91,7 +91,7 @@ export function colOptions(col: ColKey, tasks: Task[]): string[] {
     case 'type':
       return [...TASK_TYPES]
     case 'status':
-      return [...TASK_STATUSES]
+      return TASK_STATUSES.filter((s) => s !== 'Done') // Done tasks aren't in the list
     case 'org':
       return [...ORGANIZATIONS]
     case 'room':

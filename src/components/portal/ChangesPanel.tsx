@@ -21,33 +21,56 @@ export function ChangesPanel({ changes, top }: { changes: Change[]; top?: ReactN
       <div className="flex h-16 shrink-0 items-center border-b border-[#e5e5e5] px-4 text-[14px] font-semibold">What's changed · {changes.length}</div>
       {top}
       {changes.length === 0 && <p className="px-4 py-3 text-[12.5px] leading-[1.5] text-[#737373]">No changes on this page. This is today's portal.</p>}
-      <ul className="flex flex-col" onMouseLeave={() => setActiveId(null)}>
-        {changes.map((c) => {
-          const on = c.id === activeId
-          return (
-            <li key={c.id} className="border-b border-[#e5e5e5]">
-              <button
-                onMouseEnter={() => setActiveId(c.id)}
-                onFocus={() => setActiveId(c.id)}
-                onClick={() => {
-                  setActiveId(c.id)
-                  openFor(c)
-                }}
-                aria-pressed={on}
-                className={cn('grid w-full grid-cols-[48px_1fr] gap-x-2 px-4 py-3 text-left transition-colors', on ? 'bg-[#efefef]' : 'hover:bg-[#f4f4f4]')}
-              >
-                <span className="pt-px text-[12px] whitespace-nowrap text-[#a3a3a3] tabular-nums">{c.code}</span>
-                <span className="flex min-w-0 flex-col gap-1">
-                  <span className="text-[13px] font-medium text-[#0a0a0a]">{c.title}</span>
-                  <span className="text-[12px] leading-[1.5] text-[#737373]">{c.detail}</span>
-                </span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+      <ChangeList changes={changes.filter((c) => !c.design)} activeId={activeId} setActiveId={setActiveId} />
+      {changes.some((c) => c.design) && (
+        <>
+          <div className="border-b border-[#e5e5e5] px-4 pt-5 pb-2 text-[12px] font-medium text-[#737373]">Design improvements (not in the PRD)</div>
+          <ChangeList changes={changes.filter((c) => c.design)} activeId={activeId} setActiveId={setActiveId} />
+        </>
+      )}
       {active && <Outline target={active.target} />}
     </aside>
+  )
+}
+
+function ChangeList({ changes, activeId, setActiveId }: { changes: Change[]; activeId: string | null; setActiveId: (id: string | null) => void }) {
+  return (
+    <ul className="flex flex-col" onMouseLeave={() => setActiveId(null)}>
+      {changes.map((c) => {
+        const on = c.id === activeId
+        return (
+          <li key={c.id} className="border-b border-[#e5e5e5]">
+            <button
+              onMouseEnter={() => setActiveId(c.id)}
+              onFocus={() => setActiveId(c.id)}
+              onClick={() => {
+                setActiveId(c.id)
+                openFor(c)
+              }}
+              aria-pressed={on}
+              className={cn(
+                'grid w-full gap-x-2 px-4 py-3 text-left transition-colors',
+                c.design ? 'grid-cols-1' : 'grid-cols-[48px_1fr]',
+                on ? 'bg-[#efefef]' : 'hover:bg-[#f4f4f4]',
+              )}
+            >
+              {!c.design && <span className="pt-px text-[12px] whitespace-nowrap text-[#a3a3a3] tabular-nums">{c.code}</span>}
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="flex items-start gap-2">
+                  <span className="flex-1 text-[13px] font-medium text-[#0a0a0a]">{c.title}</span>
+                  {c.tags?.map((t) => (
+                    <span key={t} className="mt-px shrink-0 rounded-[5px] bg-[#ebebeb] px-1.5 py-px text-[10.5px] font-medium whitespace-nowrap text-[#525252]">
+                      {t}
+                    </span>
+                  ))}
+                </span>
+                <span className="text-[12px] leading-[1.5] text-[#737373]">{c.detail}</span>
+              </span>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
@@ -56,7 +79,7 @@ function openFor(c: Change) {
   if (!c.opens) return
   if (c.opens === 'click') {
     // Menus open on pointer down, panels on click: send both, like a real press.
-    const el = document.querySelector<HTMLElement>(`[data-change="${c.target}"]`)
+    const el = document.querySelector<HTMLElement>(`[data-change="${c.press ?? c.target}"]`)
     el?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }))
     el?.click()
     return

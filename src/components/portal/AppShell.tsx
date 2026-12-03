@@ -2,7 +2,6 @@ import { Fragment, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   Activity,
-  Bell,
   Box,
   Check,
   ChevronRight,
@@ -21,6 +20,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { ChangesPanel } from '@/components/portal/ChangesPanel'
+import { NotificationsBell } from '@/components/portal/NotificationsBell'
+import { HEADER_CHANGES } from '@/data/changes'
 import type { Change } from '@/data/changes'
 import { currentUserId, personById } from '@/data/people'
 import { useStore } from '@/lib/store'
@@ -47,8 +48,10 @@ export function AppShell({
 }) {
   const [collapsed, setCollapsed] = useState(false)
   const [tz, setTz] = useState('MST')
-  const { toast, changesOpen, setChangesOpen } = useStore()
+  const { toast, hideToast, changesOpen, setChangesOpen } = useStore()
   const hasChanges = !!changes
+  // Header rows (notifications) show on every page with a What's changed panel, after the page's PRD rows.
+  const allChanges = [...(changes ?? []).filter((c) => !c.design), ...HEADER_CHANGES, ...(changes ?? []).filter((c) => c.design)]
   return (
     <div className="flex h-screen min-w-[800px] bg-white text-[#0a0a0a]">
       {!collapsed && <Sidebar />}
@@ -109,17 +112,7 @@ export function AppShell({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-          <Popover>
-            <PopoverTrigger asChild>
-              <button className="rounded-md p-1.5 hover:bg-black/5" aria-label="Notifications">
-                <Bell className="size-[15px]" />
-              </button>
-            </PopoverTrigger>
-            <PopoverContent align="end" className="w-[260px] p-4 text-[13px]">
-              <div className="font-medium">Notifications</div>
-              <div className="mt-1 text-[12.5px] text-[#737373]">You're all caught up. Review requests from teammates also show in My Tasks.</div>
-            </PopoverContent>
-          </Popover>
+          <NotificationsBell />
           <Popover>
             <PopoverTrigger asChild>
               <button className="rounded-md p-1.5 hover:bg-black/5" aria-label="Dark mode">
@@ -145,7 +138,7 @@ export function AppShell({
                   </button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  {changesOpen ? 'Hide' : 'Show'} What's changed · {changes!.length}
+                  {changesOpen ? 'Hide' : 'Show'} What's changed · {allChanges.length}
                 </TooltipContent>
               </Tooltip>
             </>
@@ -154,15 +147,26 @@ export function AppShell({
         <div className="min-h-0 flex-1 overflow-auto">{children}</div>
       </main>
       {/* What's changed: full-height column on the right, like the left nav. The page shrinks instead of being covered. */}
-      {hasChanges && changesOpen && <ChangesPanel changes={changes!} top={annotations} />}
+      {hasChanges && changesOpen && <ChangesPanel changes={allChanges} top={annotations} />}
       {toast && (
         // Toasts: bottom-right corner, white with black text
         <div
           role="status"
           aria-live="polite"
-          className="fixed right-5 bottom-5 z-[60] max-w-[360px] rounded-lg border border-[#e5e5e5] bg-white px-4 py-3 text-[13px] text-[#0a0a0a] shadow-[0px_8px_24px_rgba(0,0,0,0.12)]"
+          className="fixed right-5 bottom-5 z-[60] max-w-[460px] rounded-lg border border-[#e5e5e5] bg-white px-4 py-3 text-[13px] text-[#0a0a0a] shadow-[0px_8px_24px_rgba(0,0,0,0.12)]"
         >
-          {toast}
+          {typeof toast === 'string' ? (
+            toast
+          ) : (
+            <span className="flex items-center gap-3">
+              <span className="whitespace-nowrap">{toast.text}</span>
+              {toast.link && (
+                <Link to={toast.link.to} onClick={hideToast} className="font-medium whitespace-nowrap underline underline-offset-2 hover:text-[#525252]">
+                  {toast.link.label}
+                </Link>
+              )}
+            </span>
+          )}
         </div>
       )}
     </div>

@@ -6,8 +6,57 @@ import { ArrowUpDown, Check, ChevronDown, Ellipsis, GripVertical, Plus, Search, 
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import type { Material } from '@/data/labeling'
-import { useStore, type MaterialSort } from '@/lib/store'
+import { useStore, type MaterialSort, type Role } from '@/lib/store'
+import { EmptyState } from '@/components/portal/EmptyState'
 import { cn } from '@/lib/utils'
+
+/** Close to an existing name: one contains the other, they share a word, or it's a small typo away. */
+function isSimilar(typed: string, name: string) {
+  const a = typed.trim().toLowerCase()
+  const b = name.trim().toLowerCase()
+  if (!a || a === b) return false
+  if (a.length >= 3 && (b.includes(a) || a.includes(b))) return true
+  const words = (x: string) => x.split(/[^a-z0-9]+/).filter((w) => w.length >= 3)
+  const wb = words(b)
+  if (words(a).some((w) => wb.some((v) => v === w || v.startsWith(w) || w.startsWith(v)))) return true
+  return distance(a, b) <= 2
+}
+function distance(a: string, b: string) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)])
+  for (let j = 1; j <= b.length; j++) d[0][j] = j
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+  return d[a.length][b.length]
+}
+
+/** Prototype control in the What's changed panel: see Materials as a specialist or as a team lead. */
+export function RoleSwitcher() {
+  const { role, setRole } = useStore()
+  const roles: [Role, string][] = [
+    ['specialist', 'Specialist'],
+    ['lead', 'Team lead'],
+  ]
+  return (
+    <div className="flex flex-col gap-2 border-b border-[#e5e5e5] px-4 py-3">
+      <div className="text-[12px] font-medium text-[#737373]">Role</div>
+      <div className="grid grid-cols-2 gap-1.5">
+        {roles.map(([r, label]) => (
+          <button
+            key={r}
+            onClick={() => setRole(r)}
+            aria-pressed={role === r}
+            className={cn(
+              'rounded-[6px] border px-2 py-1.5 text-left text-[12px] whitespace-nowrap',
+              role === r ? 'border-[#171717] bg-white font-medium text-[#0a0a0a]' : 'border-[#e5e5e5] text-[#525252] hover:bg-white',
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 const SORTS: { key: MaterialSort; label: string; hint: string }[] = [
   { key: 'az', label: 'A to Z', hint: 'Alphabetical, updates automatically' },
@@ -20,7 +69,9 @@ const SORTS: { key: MaterialSort; label: string; hint: string }[] = [
  * matches exactly, the top row offers to create it. Rename, delete, sort. No merge, no usage counts.
  */
 export function MaterialsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
-  const { sortedMaterials, materials, setMaterials, materialSort, setMaterialSort, showToast } = useStore()
+  const { sortedMaterials, materials, setMaterials, materialSort, setMaterialSort, showToast, role } = useStore()
+  // Only team lead and above can add, rename or delete.
+  const canEdit = role === 'lead'
   const [q, setQ] = useState('')
   const [renaming, setRenaming] = useState<string | null>(null)
   const [renameValue, setRenameValue] = useState('')
@@ -34,7 +85,8 @@ export function MaterialsDialog({ open, onOpenChange }: { open: boolean; onOpenC
   const exists = (name: string, exceptId?: string) =>
     materials.some((m) => m.id !== exceptId && m.name.trim().toLowerCase() === name.trim().toLowerCase())
   // Offer "Create" only when the typed name isn't already a material (ignoring capitals)
-  const canCreate = !!q.trim() && !exists(q)
+  const canCreate = canEdit && !!q.trim() && !exists(q)
+  const similar = canCreate ? materials.filter((m) => isSimilar(q, m.name)).map((m) => m.name) : []
   const renameError = renaming && renameValue.trim() && exists(renameValue, renaming) ? 'Another material already has this name' : null
 
   const create = () => {
@@ -86,7 +138,7 @@ export function MaterialsDialog({ open, onOpenChange }: { open: boolean; onOpenC
               onKeyDown={(e) => {
                 if (e.key === 'Enter') create()
               }}
-              placeholder="Search or add a material…"
+              placeholder={canEdit ? 'Search or add a material…' : 'Search materials…'}
               className="w-full bg-transparent text-[13px] outline-none placeholder:text-[#a3a3a3]"
             />
             {q && (
@@ -123,6 +175,11 @@ export function MaterialsDialog({ open, onOpenChange }: { open: boolean; onOpenC
         )}
 
         <div className="min-h-0 flex-1 overflow-y-auto border-t border-[#e5e5e5]">
+          {similar.length > 0 && (
+            <div data-testid="similar-materials" className="border-b border-[#f0f0f0] bg-[#fafafa] px-[22px] pt-2.5 pb-1 text-[12px] text-[#525252]">
+              Similar materials already exist: <span className="font-medium text-[#171717]">{similar.join(', ')}</span>
+            </div>
+          )}
           {canCreate && (
             <button
               onClick={create}
@@ -141,6 +198,7 @@ export function MaterialsDialog({ open, onOpenChange }: { open: boolean; onOpenC
                 <MaterialRow
                   key={m.id}
                   material={m}
+                  canEdit={canEdit}
                   dragOn={dragOn}
                   showHandle={materialSort === 'custom'}
                   renaming={renaming === m.id}
@@ -159,11 +217,14 @@ export function MaterialsDialog({ open, onOpenChange }: { open: boolean; onOpenC
             </SortableContext>
           </DndContext>
           {shown.length === 0 && !canCreate && (
-            <div className="px-[22px] py-8 text-center text-[13px] text-[#737373]">No materials yet. Type a name above to add one.</div>
+            <EmptyState
+              title={query ? 'No materials match' : 'No materials yet'}
+              line={canEdit ? 'Type a name above to add one.' : 'A team lead can add materials.'}
+            />
           )}
         </div>
         <div className="border-t border-[#e5e5e5] px-[22px] py-2.5 text-[11.5px] text-[#737373]">
-          {materials.length} materials
+          {materials.length} materials{!canEdit && ' · Only team leads can add, rename or delete materials.'}
         </div>
       </DialogContent>
     </Dialog>
@@ -172,6 +233,7 @@ export function MaterialsDialog({ open, onOpenChange }: { open: boolean; onOpenC
 
 function MaterialRow({
   material: m,
+  canEdit,
   dragOn,
   showHandle,
   renaming,
@@ -184,6 +246,7 @@ function MaterialRow({
   onDelete,
 }: {
   material: Material
+  canEdit: boolean
   dragOn: boolean
   showHandle: boolean
   renaming: boolean
@@ -246,6 +309,7 @@ function MaterialRow({
       ) : (
         <>
           <span className="flex-1 text-[13px] text-[#171717]">{m.name}</span>
+          {canEdit && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button aria-label={`Actions for ${m.name}`} className="rounded p-1 text-[#525252] hover:bg-black/5">
@@ -261,6 +325,7 @@ function MaterialRow({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          )}
         </>
       )}
     </div>

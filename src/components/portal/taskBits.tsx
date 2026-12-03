@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { Copy, RefreshCw } from 'lucide-react'
+import { Copy, Hand, RefreshCw } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { personById } from '@/data/people'
+import { currentUserId, personById } from '@/data/people'
+import type { Task } from '@/data/tasks'
 import { useStore } from '@/lib/store'
 import { cn } from '@/lib/utils'
 
@@ -83,3 +84,46 @@ export function RoomPhoto({ tone, damage, className }: { tone: string; damage?: 
 export const PHOTO_TONES = ['#d8d2c7', '#c9cfd4', '#bfb6a8', '#d2d6d9', '#b9b1a4', '#cfc8bc', '#c4c9cc', '#b4aea5']
 
 export const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1)
+
+/**
+ * Claim / Unclaim, in the same spot on every task page: bottom bar, right side, just before the main
+ * action. Claiming follows the one-task-at-a-time rule. Unclaiming goes back to the Tasks Queue.
+ */
+export function ClaimControl({ task, onUnclaimed }: { task: Task; onUnclaimed?: () => void }) {
+  const { claim, unclaim } = useStore()
+  const claimer = personById(task.claimedById)
+  const mine = task.claimedById === currentUserId
+  const cls =
+    'flex h-[32px] shrink-0 items-center gap-1.5 rounded-[7px] border border-[#e5e5e5] bg-white px-3 text-[12.5px] font-medium whitespace-nowrap hover:bg-[#fafafa] disabled:text-[#a3a3a3]'
+  if (mine)
+    return (
+      <button
+        data-change="claim-control"
+        onClick={() => {
+          unclaim(task.id)
+          onUnclaimed?.()
+        }}
+        className={cls}
+      >
+        Unclaim
+      </button>
+    )
+  if (claimer)
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span tabIndex={0} className="flex" data-change="claim-control">
+            <button disabled className={cls}>
+              <Hand className="size-3.5" /> Claimed
+            </button>
+          </span>
+        </TooltipTrigger>
+        <TooltipContent>Claimed by {claimer.name}</TooltipContent>
+      </Tooltip>
+    )
+  return (
+    <button data-change="claim-control" onClick={() => claim(task.id)} className={cls}>
+      <Hand className="size-3.5" /> Claim
+    </button>
+  )
+}

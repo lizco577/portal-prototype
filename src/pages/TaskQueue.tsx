@@ -13,6 +13,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
   CircleAlert,
+  CircleDashed,
   Clock,
   Columns3,
   Ellipsis,
@@ -20,6 +21,7 @@ import {
   Hash,
   ListFilter,
   Search,
+  SearchX,
   Star,
   User,
   X,
@@ -29,7 +31,9 @@ import { AppShell } from '@/components/portal/AppShell'
 import { AssigneeCell, ClaimerCell } from '@/components/portal/assignee'
 import { SlaPill, TaskStatusChip, TaskTypeChip } from '@/components/portal/chips'
 import { ColumnFilter } from '@/components/portal/FilterPicker'
+import { EmptyState, EmptyStateButton } from '@/components/portal/EmptyState'
 import { FiltersPanel } from '@/components/portal/FiltersPanel'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { PriorityPanel } from '@/components/portal/PriorityPanel'
 import { TaskTypeMenuItems } from '@/components/portal/TaskTypeMenu'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -42,7 +46,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { currentUserId, personById } from '@/data/people'
-import { type Task, type TaskType } from '@/data/tasks'
+import { taskPath, type Task, type TaskType } from '@/data/tasks'
 import {
   CARD_LABEL,
   cardMatch,
@@ -84,23 +88,12 @@ const CARDS: { key: CardKey; icon: LucideIcon; hint: string; danger?: boolean }[
 
 const emptyFilters = (): Filters => ({ card: null, query: '', priority: false, cols: emptyCols() })
 
-/** Task types that open their own task page. */
-export const taskPath = (t: Task): string | null => {
-  switch (t.type) {
-    case 'Damage Labeling':
-      return `/tasks/${t.id}/draw`
-    case 'ImageQA':
-      return `/tasks/${t.id}/image-qa`
-    case 'QA':
-      return `/tasks/${t.id}/final-qa`
-    case 'Modelling':
-    case 'Remodel':
-      return `/tasks/${t.id}/modeling`
-  }
-}
+export { taskPath } from '@/data/tasks'
 
 export default function TaskQueue() {
-  const { tasks, now, updateTask, claimTask, isPriority, toggleStar, showToast } = useStore()
+  const { tasks: allTasks, now, updateTask, claim: claimOne, unclaim: unclaimOne, isPriority, toggleStar, showToast } = useStore()
+  // Done tasks are gone from the list completely: rows, counts and filters.
+  const tasks = useMemo(() => allTasks.filter((t) => t.status !== 'Done'), [allTasks])
   const navigate = useNavigate()
   const [filters, setFilters] = useState<Filters>(emptyFilters)
   const [slaAsc, setSlaAsc] = useState(true)
@@ -161,7 +154,8 @@ export default function TaskQueue() {
   const safePage = Math.min(page, pages - 1)
   const pageRows = rows.slice(safePage * pageSize, safePage * pageSize + pageSize)
   const show = (k: ShowKey) => !hidden.has(k)
-  const firstClaimId = pageRows.find((t) => t.status !== 'Done' && t.claimedById == null)?.id
+  const firstClaimId = pageRows.find((t) => t.claimedById == null)?.id
+  const firstModellingId = pageRows.find((t) => t.type === 'Modelling')?.id
   const filterProps = (col: ColKey) => ({
     col,
     options: options[col],
@@ -193,14 +187,9 @@ export default function TaskQueue() {
   )
   const typeMenu = <TaskTypeMenuItems selected={typeSel} counts={facets.type} total={typeTotal} onSelect={setType} />
 
-  const claim = (t: Task) => {
-    const { alsoClaimed } = claimTask(t.id)
-    showToast(alsoClaimed ? `Claimed ${t.type} · ${t.roomType}, and its Image QA` : `Claimed ${t.type} · ${t.roomType}`)
-  }
-  const unclaim = (t: Task) => {
-    updateTask(t.id, { claimedById: null, status: t.status === 'In Progress' ? 'Not started' : t.status })
-    showToast(`Released ${t.type} · ${t.roomType}`)
-  }
+  // One task at a time: claiming while I already have one shows a message with a link to it instead.
+  const claim = (t: Task) => claimOne(t.id)
+  const unclaim = (t: Task) => unclaimOne(t.id)
   // Claimed by picker: claiming it myself works like the Claim button (M2 included); someone else claims it
   // for them; Not claimed releases it.
   const setClaimer = (t: Task, id: string | null) => {
@@ -232,8 +221,7 @@ export default function TaskQueue() {
   }
   const open = (t: Task) => {
     const path = taskPath(t)
-    if (path) navigate(path)
-    else setDetailsId(t.id)
+    navigate(path)
   }
   const star = (t: Task) => {
     const next = !isPriority(t)
@@ -379,6 +367,7 @@ export default function TaskQueue() {
                           <DropdownMenuTrigger asChild>
                             <button
                               aria-label="Filter Task type"
+                              data-change="type-filter"
                               className={cn(
                                 'flex size-6 items-center justify-center rounded-md',
                                 typeSel ? 'bg-[#171717] text-white' : 'text-[#a3a3a3] hover:bg-black/5 hover:text-[#525252]',
@@ -426,9 +415,11 @@ export default function TaskQueue() {
                 </tr>
               </thead>
               <tbody>
-                {pageRows.map((t) => (
+                {pageRows.map((t, i) => (
                   <Row
                     key={t.id}
+                    first={i === 0}
+                    firstModelling={t.id === firstModellingId}
                     firstClaim={t.id === firstClaimId}
                     task={t}
                     now={now}
@@ -446,11 +437,13 @@ export default function TaskQueue() {
                 ))}
                 {pageRows.length === 0 && (
                   <tr>
-                    <td colSpan={10} className="h-32 text-center text-[#737373]">
-                      No tasks match these filters.{' '}
-                      <button onClick={() => update(emptyFilters)} className="underline">
-                        Clear filters and search
-                      </button>
+                    <td colSpan={10}>
+                      <EmptyState
+                        icon={SearchX}
+                        title="No tasks match"
+                        line="Try other filters, or clear them to see every task."
+                        action={<EmptyStateButton onClick={() => update(emptyFilters)}>Clear filters and search</EmptyStateButton>}
+                      />
                     </td>
                   </tr>
                 )}
@@ -505,6 +498,8 @@ export default function TaskQueue() {
 }
 
 function Row({
+  first,
+  firstModelling,
   firstClaim,
   task: t,
   now,
@@ -519,6 +514,8 @@ function Row({
   onUnclaim,
   onCopy,
 }: {
+  first: boolean
+  firstModelling: boolean
   firstClaim: boolean
   task: Task
   now: number
@@ -546,6 +543,7 @@ function Row({
         if (target.closest('button, a, input, [role=menuitem]')) return
         onOpen()
       }}
+      data-change={first ? 'task-row' : undefined}
       className={cn(
         'h-[42px] cursor-pointer border-b border-[#f0f0f0] last:border-b-0',
         overdue ? 'bg-[#fef2f2] hover:bg-[#fde8e8]' : 'hover:bg-[#fafafa]',
@@ -575,7 +573,10 @@ function Row({
       )}
       {show('type') && (
         <Td>
-          <TaskTypeChip type={t.type} />
+          <span className="flex items-center gap-1.5">
+            <TaskTypeChip type={t.type} />
+            {t.type === 'Modelling' && <LabelingIndicator done={t.damageLabeled} dataChange={firstModelling ? 'labeling-indicator' : undefined} />}
+          </span>
         </Td>
       )}
       {show('room') && <Td>{t.roomType}</Td>}
@@ -605,7 +606,7 @@ function Row({
       )}
       <td className="pr-[12px] pl-[8px]">
         <div className="flex items-center justify-end gap-[8px] text-[#262626]">
-          {t.status !== 'Done' && t.claimedById == null && (
+          {t.claimedById == null && (
             <button
               onClick={onClaim}
               data-change={firstClaim ? 'claim-button' : undefined}
@@ -655,6 +656,21 @@ function Row({
         </div>
       </td>
     </tr>
+  )
+}
+
+/** M1: on Modelling rows, whether damage labeling for the room is done. Modelers can claim either way. */
+function LabelingIndicator({ done, dataChange }: { done: boolean; dataChange?: string }) {
+  const label = done ? 'Damage labeling done' : 'Damage labeling not done yet'
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span tabIndex={0} aria-label={label} data-change={dataChange} className="flex size-4 items-center justify-center text-[#a3a3a3]">
+          {done ? <Check className="size-3.5" strokeWidth={2.5} /> : <CircleDashed className="size-3.5" />}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   )
 }
 
