@@ -30,10 +30,9 @@ const WHOLE_ROW = D('UX1', 'row', 'Whole row opens the task', 'Clicking anywhere
 const TYPE_FILTER = D('UX2', 'type', 'Task Type filter', 'Shows the task types to pick from, without less than / more than options.', 'type-filter')
 const FILTER_MENUS = D('UX3', 'menus', 'Filters and dropdowns', 'Cleaner filter menus and dropdowns across the table.', 'filters-button')
 const CLAIM_ICON = D('UX4', 'icon', 'Claim icon', 'The lock is replaced with a hand icon.', 'claim-button')
-const CLAIM_PLACE = D('UX8', 'place', 'Claim and Unclaim in one place', 'Same position on Image QA, Final QA and Modeling: bottom bar, right side, next to the main action.', 'claim-control')
+const CLAIM_PLACE = D('UX7', 'place', 'Claim and Unclaim in one place', 'Same position on Image QA, Final QA and Modeling: bottom bar, right side, next to the main action.', 'claim-control')
 const ONE_TASK = (target: string) => D('UX5', `one-${target}`, 'One task at a time', 'You can only claim one task at a time.', target)
 const POINTER = D('UX6', 'pointer', 'Pointer cursor', 'Anything clickable, like the summary cards, shows a pointer.', 'summary-cards')
-const EMPTY = D('UX7', 'empty', 'Empty states', 'Centered, with one compact action.', 'empty-state')
 const TASK_PAGE_DESIGN = [CLAIM_PLACE, ONE_TASK('claim-control')]
 
 /** Header rows, shown on every page that has a What's changed panel. */
@@ -126,7 +125,6 @@ export const TASK_LIST_CHANGES: Change[] = [
   CLAIM_ICON,
   ONE_TASK('claim-button'),
   POINTER,
-  EMPTY,
 ]
 
 export const DAMAGE_LABELING_CHANGES: Change[] = [
@@ -251,7 +249,6 @@ export const FINAL_QA_CHANGES: Change[] = [
     tags: ['Already in the portal'],
   },
   ...TASK_PAGE_DESIGN,
-  EMPTY,
 ]
 
 export const MODELING_CHANGES: Change[] = [
