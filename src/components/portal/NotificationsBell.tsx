@@ -42,7 +42,7 @@ export function NotificationsBell() {
       <PopoverTrigger asChild>
         <button data-change="notifications" className="relative rounded-md p-1.5 hover:bg-black/5" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}>
           <Bell className="size-[15px]" />
-          {unread > 0 && <span className="absolute top-[5px] right-[5px] size-[7px] rounded-full bg-[#2563eb] ring-2 ring-white" />}
+          {unread > 0 && <span className="absolute top-[5px] right-[5px] size-[7px] rounded-full bg-[#dc2626] ring-2 ring-white" />}
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[380px] gap-0 overflow-hidden rounded-[10px] p-0 shadow-[0px_6px_16px_0px_rgba(0,0,0,0.1)]">
@@ -78,7 +78,7 @@ export function NotificationsBell() {
                     </span>
                     <span className="flex shrink-0 items-center gap-1.5 pt-px text-[11.5px] text-[#a3a3a3] tabular-nums">
                       {shortAgo(n.at, now)}
-                      <span className={cn('size-[7px] rounded-full', n.read ? 'bg-transparent' : 'bg-[#2563eb]')} aria-label={n.read ? undefined : 'Unread'} />
+                      <span className={cn('size-[7px] rounded-full', n.read ? 'bg-transparent' : 'bg-[#dc2626]')} aria-label={n.read ? undefined : 'Unread'} />
                     </span>
                   </button>
                 ))
