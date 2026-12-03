@@ -369,25 +369,30 @@ export default function FinalQA() {
           {tab === "line-items" && (
             <div className="flex flex-col gap-5">
               {/* Filter chips on the left, Add Rules on the right, right above the sections */}
-              <div className="flex flex-wrap items-center gap-1">
-                {FILTERS.map((f) => (
-                  <button
-                    key={f.key}
-                    onClick={() => setFilter(f.key)}
-                    aria-pressed={filter === f.key}
-                    className={cn(
-                      "flex h-[30px] items-center gap-1.5 rounded-[7px] px-2.5 text-[12px] font-medium",
-                      filter === f.key
-                        ? "bg-[#f0f0f0] text-[#0a0a0a]"
-                        : "text-[#525252] hover:bg-[#fafafa] hover:text-[#0a0a0a]",
-                    )}
-                  >
-                    <f.icon className="size-3.5" /> {f.label}
-                    <span className="text-[11.5px] font-normal text-[#737373] tabular-nums">
-                      {count(f.key)}
-                    </span>
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Filters as a small segmented tab set: one grey track, the selected one is a white tab */}
+                <div role="tablist" aria-label="Filter line items" className="flex rounded-[8px] bg-[#f5f5f5] p-[3px]">
+                  {FILTERS.map((f) => (
+                    <button
+                      key={f.key}
+                      role="tab"
+                      onClick={() => setFilter(f.key)}
+                      aria-selected={filter === f.key}
+                      aria-pressed={filter === f.key}
+                      className={cn(
+                        "flex h-[28px] items-center gap-1.5 rounded-[6px] px-2.5 text-[12px] font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-[#a3a3a3]",
+                        filter === f.key
+                          ? "bg-white text-[#0a0a0a] shadow-[0px_1px_2px_rgba(0,0,0,0.08)]"
+                          : "text-[#525252] hover:text-[#0a0a0a]",
+                      )}
+                    >
+                      <f.icon className="size-3.5" /> {f.label}
+                      <span className="text-[11.5px] font-normal text-[#737373] tabular-nums">
+                        {count(f.key)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
                 <div className="flex-1" />
                 <OutlineButton
                   onClick={() => setAddOpen(true)}
