@@ -89,6 +89,42 @@ export const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1)
  * Claim / Unclaim, in the same spot on every task page: bottom bar, right side, just before the main
  * action. Claiming follows the one-task-at-a-time rule. Unclaiming goes back to the Tasks Queue.
  */
+/** Small Claim / Unclaim for a page header (Damage Labeling), so the bottom bar keeps only its own buttons. */
+export function HeaderClaim({ task, onUnclaimed }: { task: Task; onUnclaimed?: () => void }) {
+  const { claim, unclaim } = useStore()
+  const claimer = personById(task.claimedById)
+  if (task.claimedById === currentUserId)
+    return (
+      <span data-change="claim-control" className="flex shrink-0 items-center gap-2 text-[12.5px] whitespace-nowrap">
+        <span className="text-[#737373]">Claimed by you</span>
+        <button
+          onClick={() => {
+            unclaim(task.id)
+            onUnclaimed?.()
+          }}
+          className="font-medium text-[#262626] underline decoration-[#a3a3a3] underline-offset-2 hover:decoration-[#262626]"
+        >
+          Unclaim
+        </button>
+      </span>
+    )
+  if (claimer)
+    return (
+      <span data-change="claim-control" className="shrink-0 text-[12.5px] whitespace-nowrap text-[#737373]">
+        Claimed by {claimer.short}
+      </span>
+    )
+  return (
+    <button
+      data-change="claim-control"
+      onClick={() => claim(task.id)}
+      className="flex h-[28px] shrink-0 items-center gap-1.5 rounded-[7px] border border-[#e5e5e5] bg-white px-2.5 text-[12.5px] font-medium whitespace-nowrap hover:bg-[#fafafa]"
+    >
+      <Hand className="size-3.5" /> Claim
+    </button>
+  )
+}
+
 export function ClaimControl({ task, onUnclaimed }: { task: Task; onUnclaimed?: () => void }) {
   const { claim, unclaim } = useStore()
   const claimer = personById(task.claimedById)

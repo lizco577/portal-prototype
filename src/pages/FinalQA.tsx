@@ -37,7 +37,6 @@ import {
   MessageSquare,
   Plus,
   Save,
-  Ellipsis,
   RefreshCw,
   Search,
   Shapes,
@@ -50,12 +49,6 @@ import { AppShell } from "@/components/portal/AppShell";
 import { SlaPill } from "@/components/portal/chips";
 import { EmptyState } from "@/components/portal/EmptyState";
 import { ChoiceSelect } from "@/components/portal/ChoiceSelect";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   ClaimControl,
   PHOTO_TONES,
@@ -523,32 +516,13 @@ export default function FinalQA() {
           <OutlineButton onClick={() => navigate("/")}>
             Tasks Queue
           </OutlineButton>
-          {/* Rare room-level actions stay one click away instead of filling the bar */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                aria-label="More actions"
-                className="flex h-[32px] items-center gap-1.5 rounded-[7px] border border-[#e5e5e5] bg-white px-2.5 text-[12.5px] font-medium hover:bg-[#fafafa]"
-              >
-                <Ellipsis className="size-4" /> More
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="start" className="w-[230px]">
-              <DropdownMenuItem
-                className="text-[13px]"
-                onSelect={() => soon("Regenerate QA Materials")}
-              >
-                <RefreshCw className="size-3.5" /> Regenerate QA Materials
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="text-[13px] text-[#b91c1c] focus:text-[#b91c1c]"
-                onSelect={() => soon("Abort Duplicate Room")}
-              >
-                <TriangleAlert className="size-3.5 text-[#b91c1c]" /> Abort
-                Duplicate Room
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {/* As in today's portal: room-level actions on the left, after Tasks Queue */}
+          <OutlineButton onClick={() => soon("Regenerate QA Materials")}>
+            <RefreshCw className="size-3.5" /> Regenerate QA Materials
+          </OutlineButton>
+          <OutlineButton onClick={() => soon("Abort Duplicate Room")}>
+            <TriangleAlert className="size-3.5" /> Abort Duplicate Room
+          </OutlineButton>
           <div className="flex-1" />
           <div className="flex items-center gap-2" data-change="task-actions">
             <ClaimControl task={task} onUnclaimed={() => navigate("/")} />

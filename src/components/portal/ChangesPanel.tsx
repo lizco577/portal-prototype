@@ -18,17 +18,23 @@ export function ChangesPanel({ changes, top }: { changes: Change[]; top?: ReactN
       aria-label="What's changed"
     >
       {/* Same 64px height as the page header, so the two bottom lines meet */}
-      <div className="flex h-16 shrink-0 items-center border-b border-[#e5e5e5] px-4 text-[14px] font-semibold">What's changed · {changes.filter((c) => !c.design).length}</div>
+      <div className="flex h-16 shrink-0 items-center border-b border-[#e5e5e5] px-4 text-[14px] font-semibold">What's changed · {changes.filter((c) => !c.design && !c.call).length}</div>
       {top}
       {changes.length === 0 && <p className="px-4 py-3 text-[12.5px] leading-[1.5] text-[#737373]">No changes on this page. This is today's portal.</p>}
-      <ChangeList changes={changes.filter((c) => !c.design)} activeId={activeId} setActiveId={setActiveId} />
-      {changes.some((c) => c.design) && (
-        <>
-          <div className="flex h-12 shrink-0 items-end border-b border-[#e5e5e5] px-4 pb-2 text-[13px] font-semibold">
-            Design improvements (not in the PRD) · {changes.filter((c) => c.design).length}
-          </div>
-          <ChangeList changes={changes.filter((c) => c.design)} activeId={activeId} setActiveId={setActiveId} />
-        </>
+      <ChangeList changes={changes.filter((c) => !c.design && !c.call)} activeId={activeId} setActiveId={setActiveId} />
+      {[
+        { title: 'From the review call', rows: changes.filter((c) => c.call) },
+        { title: 'Design improvements (not in the PRD)', rows: changes.filter((c) => c.design) },
+      ].map(
+        (g) =>
+          g.rows.length > 0 && (
+            <div key={g.title}>
+              <div className="flex h-12 shrink-0 items-end border-b border-[#e5e5e5] px-4 pb-2 text-[13px] font-semibold">
+                {g.title} · {g.rows.length}
+              </div>
+              <ChangeList changes={g.rows} activeId={activeId} setActiveId={setActiveId} />
+            </div>
+          ),
       )}
       {active && <Outline target={active.target} />}
     </aside>

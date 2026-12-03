@@ -16,6 +16,7 @@ import {
   ZoomOut,
   type LucideIcon,
 } from 'lucide-react'
+import { HeaderClaim } from '@/components/portal/taskBits'
 import { AppShell } from '@/components/portal/AppShell'
 import { ChoiceSelect } from '@/components/portal/ChoiceSelect'
 import { MaterialsDialog } from '@/components/portal/MaterialsDialog'
@@ -196,8 +197,14 @@ export default function DamageLabeling() {
         { label: 'Draw' },
       ]}
     >
+      <div className="flex h-full min-h-[440px] flex-col">
+      {/* Page header: title on the left, Claim / Unclaim on the right (the bottom bar keeps its two buttons) */}
+      <div className="flex shrink-0 items-center gap-3 px-[17px] pt-4">
+        <h1 className="min-w-0 flex-1 truncate text-[16px] font-semibold">Damage labeling</h1>
+        <HeaderClaim task={task} />
+      </div>
       {/* Fits the window height: the photo shrinks so the photo strip and the panel buttons stay in view */}
-      <div className="flex h-full min-h-[400px] gap-4 px-[17px] pt-4 pb-4">
+      <div className="flex min-h-0 flex-1 gap-4 px-[17px] pt-3 pb-4">
         {/* Canvas column */}
         <div className="flex min-h-0 min-w-[300px] flex-1 flex-col gap-[14px]">
           <div className="flex min-h-0 flex-1 flex-col gap-[10px] rounded-[10px] border border-[#e5e5e5] bg-white p-3">
@@ -475,6 +482,7 @@ export default function DamageLabeling() {
             </div>
           </div>
         </div>
+      </div>
       </div>
 
       <MaterialsDialog open={materialsOpen} onOpenChange={setMaterialsOpen} />

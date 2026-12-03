@@ -19,9 +19,11 @@ export type Change = {
   tags?: Tag[]
   /** Design improvements (not in the PRD) are listed in their own group under the PRD rows. */
   design?: boolean
+  /** From the Dec 2 review call: own group, under the PRD rows and above Design improvements. */
+  call?: boolean
 }
 
-export type Tag = 'Team lead+' | 'Already in the portal'
+export type Tag = 'Team lead+' | 'Already in the portal' | 'Needs data' | 'Paused'
 
 // Design improvements (not in the PRD). Each page lists the ones that apply to it.
 // Numbered UX1, UX2… like the PRD codes. Each one keeps its number on every page it shows on.
@@ -30,28 +32,33 @@ const WHOLE_ROW = D('UX1', 'row', 'Whole row opens the task', 'Clicking anywhere
 const TYPE_FILTER = D('UX2', 'type', 'Task Type filter', 'Shows the task types to pick from, without less than / more than options.', 'type-filter')
 const FILTER_MENUS = D('UX3', 'menus', 'Filters and dropdowns', 'Cleaner filter menus and dropdowns across the table.', 'filters-button')
 const CLAIM_ICON = D('UX4', 'icon', 'Claim icon', 'The lock is replaced with a hand icon.', 'claim-button')
-const CLAIM_PLACE = D('UX7', 'place', 'Claim and Unclaim in one place', 'Same position on Image QA, Final QA and Modeling: bottom bar, right side, next to the main action.', 'claim-control')
+const CLAIM_PLACE = D('UX7', 'place', 'Claim and Unclaim in one place', 'Same position on Image QA, Final QA and Modeling: bottom bar, right side. On Damage Labeling it sits at the top right, so the bottom bar keeps only its two buttons.', 'claim-control')
 const ONE_TASK = (target: string) => D('UX5', `one-${target}`, 'One task at a time', 'You can only claim one task at a time.', target)
 const POINTER = D('UX6', 'pointer', 'Pointer cursor', 'Anything clickable, like the summary cards, shows a pointer.', 'summary-cards')
 const TASK_PAGE_DESIGN = [CLAIM_PLACE, ONE_TASK('claim-control')]
+const ON_SHIFT: Change = {
+  ...D('UX10', 'on-shift', 'On shift / Off shift', "The teammate picker shows who's on shift. The portal doesn't track shifts today, so this can only be added once we have that information.", 'reviewer-picker'),
+  tags: ['Needs data'],
+}
 const FQA_BUTTONS = D(
   'UX8',
   'fqa-buttons',
   'Buttons grouped by what they do',
-  'No buttons at the top. Claim, Save, Add Rules, Ready for Review and Approve Task sit together at the bottom right, in the order you use them. Regenerate QA Materials and Abort Duplicate Room are under More.',
+  'Claim, Save, Add Rules, Ready for Review and Approve Task sit together at the bottom right, in the order you use them. Regenerate QA Materials and Abort Duplicate Room sit on the left, as in today\'s portal. View ESX sits top right.',
   'task-actions',
 )
 
 /** Header rows, shown on every page that has a What's changed panel. */
 export const HEADER_CHANGES: Change[] = [
   {
-    id: 'n1',
-    code: 'N1',
+    id: 'c2',
+    code: 'C2',
     title: 'Notifications',
     kind: 'New',
     detail: 'The bell shows a dot when something is unread. Click it for the list, newest first; click one to open its task. Mark all as read at the top, Notification settings at the bottom. Sending a review request adds one.',
     target: 'notifications',
     opens: 'click',
+    call: true,
   },
 ]
 
@@ -189,6 +196,8 @@ export const DAMAGE_LABELING_CHANGES: Change[] = [
     opens: 'materials',
     tags: ['Team lead+'],
   },
+  CLAIM_PLACE,
+  ON_SHIFT,
 ]
 
 export const IMAGE_QA_CHANGES: Change[] = [
@@ -213,12 +222,13 @@ export const IMAGE_QA_CHANGES: Change[] = [
 
 export const FINAL_QA_CHANGES: Change[] = [
   {
-    id: 'd9-esx',
-    code: 'D9',
+    id: 'c1',
+    code: 'C1',
     title: 'View ESX and customer notes',
     kind: 'New',
     detail: "View ESX sits top right on the title line. Under the header, on every tab, a slim strip shows the end user's note on one line; Show more opens the rest. Specialists don't need to open the Modelers tab.",
     target: 'customer-notes',
+    call: true,
   },
   {
     id: 'd9',
@@ -280,8 +290,9 @@ export const MODELING_CHANGES: Change[] = [
     code: 'M2',
     title: 'Claim with Image QA',
     kind: 'New',
-    detail: "Claiming a Modelling task also claims the Image QA task for the same room, so the room stays with one modeler. Claim the bedroom, dining or living Modelling task in the list and its Image QA row shows you under Claimed by.",
+    detail: "Claiming a Modelling task also claims the Image QA task for the same room, so the room stays with one modeler. Claim the bedroom, dining or living Modelling task in the list and its Image QA row shows you under Claimed by. On hold while Ryan rewrites this requirement.",
     target: 'claim-modeling',
+    tags: ['Paused'],
   },
   ...TASK_PAGE_DESIGN,
 ]

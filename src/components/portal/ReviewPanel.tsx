@@ -468,7 +468,7 @@ function ReviewerPicker({
       }}
     >
       <PopoverTrigger asChild>{children}</PopoverTrigger>
-      <PopoverContent align={align} className="w-[260px] gap-0 p-[6px]">
+      <PopoverContent align={align} data-change="reviewer-picker" className="w-[260px] gap-0 p-[6px]">
         <div className="mb-1 flex items-center gap-2 rounded-md border border-[#e5e5e5] px-[10px] py-[6px]">
           <Search className="size-3.5 text-[#a3a3a3]" />
           <input
