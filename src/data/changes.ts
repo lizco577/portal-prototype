@@ -38,7 +38,7 @@ const FQA_BUTTONS = D(
   'UX8',
   'fqa-buttons',
   'Buttons grouped by what they do',
-  'No buttons at the top. Claim, Save, Ready for Review and Approve Task sit together at the bottom right, in the order you use them. Add Rules sits with the line items. Regenerate QA Materials and Abort Duplicate Room are under More.',
+  'No buttons at the top. Claim, Save, Add Rules, Ready for Review and Approve Task sit together at the bottom right, in the order you use them. Regenerate QA Materials and Abort Duplicate Room are under More.',
   'task-actions',
 )
 
@@ -261,7 +261,7 @@ export const FINAL_QA_CHANGES: Change[] = [
     'UX9',
     'fqa-header',
     'Quieter header',
-    'Under the title, one line: room type, the claim as a link that opens in a new tab (it replaces View claim in new tab), carrier, SLA, then the stage progress after a thin divider. Tabs are underlined like Labels / Review, and Line Items shows its count. Filters are a small segmented tab set, the add buttons are text buttons next to each section title, so Add Rules is the only outlined button, and an empty section is one short line.',
+    'Under the title, one line: room type, the claim as a link that opens in a new tab (it replaces View claim in new tab), carrier, SLA, then the stage progress after a thin divider. Tabs are underlined like Labels / Review, and Line Items shows its count. Filters are a small segmented tab set, the add buttons are text buttons next to each section title, and an empty section is one short line.',
     'room-details',
   ),
 ]

@@ -368,7 +368,7 @@ export default function FinalQA() {
 
           {tab === "line-items" && (
             <div className="flex flex-col gap-5">
-              {/* Filter chips on the left, Add Rules on the right, right above the sections */}
+              {/* Filters, right above the sections */}
               <div className="flex flex-wrap items-center gap-2">
                 {/* Filters as a small segmented tab set: one grey track, the selected one is a white tab */}
                 <div role="tablist" aria-label="Filter line items" className="flex rounded-[8px] bg-[#f5f5f5] p-[3px]">
@@ -393,13 +393,6 @@ export default function FinalQA() {
                     </button>
                   ))}
                 </div>
-                <div className="flex-1" />
-                <OutlineButton
-                  onClick={() => setAddOpen(true)}
-                  dataChange="add-rules"
-                >
-                  <Plus className="size-3.5" /> Add Rules
-                </OutlineButton>
               </div>
 
               <ItemSection
@@ -570,6 +563,10 @@ export default function FinalQA() {
             >
               <Save className="size-3.5" /> Save
             </GreyButton>
+            {/* Add Rules: in the bottom bar, as in today's portal */}
+            <OutlineButton onClick={() => setAddOpen(true)} dataChange="add-rules">
+              <ListChecks className="size-3.5" /> Add Rules
+            </OutlineButton>
             {/* F5: Ready for Review sits next to Approve Task */}
             <div
               className="flex items-center gap-2"
