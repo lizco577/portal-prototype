@@ -51,129 +51,165 @@ const shortName = (id: string) =>
 /**
  * The Review tab: who's reviewing at the top, the thread in the middle, the comment box at the bottom.
  * A review is just a comment thread; no status banners or answer buttons.
+ * Everything starts on the same left edge as the tabs (the panel's 14px padding).
  */
 export function ReviewPanel({ taskId }: { taskId: string }) {
-  const { reviewFor, setReviewer, sendReviewComment, toggleResolved, now } =
+  const { reviewFor, addReviewer, sendReviewComment, toggleResolved, now } =
     useStore();
   const review = reviewFor(taskId);
   const stage = reviewStage(review);
-  const reviewer = personById(review.reviewerId);
+  const reviewers = review.reviewerIds
+    .map((id) => personById(id))
+    .filter((p): p is NonNullable<typeof p> => !!p);
   const [text, setText] = useState("");
   const [images, setImages] = useState<Attachment[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLTextAreaElement>(null);
+  const prevCount = useRef(review.reviewerIds.length);
 
   // Keep the newest message in view.
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [review.items.length]);
 
-  // Picking a teammate from the empty state brings up the comment box, ready to type.
+  // Asking someone brings up the comment box, ready to type.
   useEffect(() => {
-    if (stage === 1 && review.reviewerId) boxRef.current?.focus();
-  }, [review.reviewerId, stage]);
+    if (review.reviewerIds.length > prevCount.current) boxRef.current?.focus();
+    prevCount.current = review.reviewerIds.length;
+  }, [review.reviewerIds.length]);
 
-  const canSend = !!text.trim() && !(stage === 1 && !review.reviewerId);
+  const noOneYet = stage === 1 && reviewers.length === 0;
+  const canSend = !!text.trim() && !noOneYet;
   const send = () => {
     if (!canSend) return;
     sendReviewComment(taskId, text.trim(), images);
     setText("");
     setImages([]);
   };
+  const ask = (id: string) => addReviewer(taskId, id);
 
-  const placeholder =
-    stage === 1 && !reviewer
-      ? "Pick a reviewer, then ask your question"
-      : stage === 1
-        ? `Ask ${reviewer!.name.split(" ")[0]} your question`
-        : "Reply…";
-
-  // L6: before anyone is asked, the tab is just an empty state with one button that opens the teammate list.
-  if (stage === 1 && !reviewer && review.items.length === 0)
-    return (
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto">
-        <EmptyState
-          icon={MessageCircleQuestion}
-          title="Not sure about this room?"
-          line="Ask a teammate to take a look."
-          action={
-            <ReviewerPicker selectedId={null} align="center" onPick={(id) => setReviewer(taskId, id)}>
-              <EmptyStateButton icon={UserRoundPlus}>Choose a teammate</EmptyStateButton>
-            </ReviewerPicker>
-          }
-        />
-      </div>
-    );
+  const iCommented = review.items.some(
+    (i) => i.kind === "comment" && i.authorId === currentUserId,
+  );
+  const placeholder = noOneYet
+    ? "Pick a teammate first"
+    : stage === 2 && !iCommented
+      ? `Ask ${reviewers.map((p) => p.name.split(" ")[0]).join(" and ")} your question`
+      : "Reply…";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* Reviewer row */}
-      <div
-        className="flex min-h-[52px] shrink-0 items-center gap-2 border-b border-[#f0f0f0] px-[14px] py-2.5"
-        data-change="reviewer-row"
-      >
-        <span className="w-[54px] shrink-0 text-[12px] text-[#737373]">
-          {stage === 3 ? "Asked by" : "Reviewer"}
-        </span>
-        {stage === 3 ? (
-          <span className="flex min-w-0 flex-1 items-center gap-2">
-            <Avatar person={personById(review.askedById)} size={20} />
-            <span className="truncate text-[13px] font-medium">
-              {personById(review.askedById)?.short}
-            </span>
-            <span className="shrink-0 text-[11.5px] text-[#a3a3a3]">
-              {ago(review.askedAt!, now)}
-            </span>
+      {/* Reviewer row, between the tabs line and a line of the same width */}
+      <div className="shrink-0 px-[14px]">
+        <div
+          className="flex min-h-[52px] items-center gap-2 border-b border-[#e5e5e5] py-2.5"
+          data-change="reviewer-row"
+        >
+          <span className="shrink-0 pr-1 text-[12px] text-[#737373]">
+            {stage === 3
+              ? "Asked by"
+              : reviewers.length > 1
+                ? "Reviewers"
+                : "Reviewer"}
           </span>
-        ) : !reviewer ? (
-          <ReviewerPicker
-            selectedId={null}
-            onPick={(id) => (setReviewer(taskId, id), boxRef.current?.focus())}
-          >
-            <button className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-[7px] border border-[#e5e5e5] bg-white px-2.5 text-left text-[12.5px] text-[#737373] hover:bg-[#fafafa] data-[state=open]:border-[#a3a3a3]">
-              <UserRoundPlus className="size-3.5 shrink-0" />
-              <span className="flex-1 truncate">Ask a teammate</span>
-              <ChevronDown className="size-3.5 shrink-0 text-[#a3a3a3]" />
-            </button>
-          </ReviewerPicker>
-        ) : (
-          <span className="flex min-w-0 flex-1 items-center gap-1.5">
-            <Avatar person={reviewer} size={20} />
-            <span className="shrink-0 text-[13px] font-medium whitespace-nowrap">
-              {reviewer.short}
+          {stage === 3 ? (
+            <span className="flex min-w-0 flex-1 items-center gap-2">
+              <Avatar person={personById(review.askedById)} size={20} />
+              <span className="truncate text-[13px] font-medium">
+                {personById(review.askedById)?.short}
+              </span>
+              <span className="shrink-0 text-[11.5px] text-[#a3a3a3]">
+                {ago(review.askedAt!, now)}
+              </span>
             </span>
-            {stage === 2 && (
-              <span className="flex min-w-0 items-center gap-1 text-[11.5px] text-[#a3a3a3]">
-                <Clock className="size-3 shrink-0" />{" "}
-                <span className="truncate">
-                  Asked {ago(review.askedAt!, now)}
-                </span>
-              </span>
-            )}
-            {stage === 4 && (
-              <span className="flex min-w-0 items-center gap-1 text-[11.5px] text-[#a3a3a3]">
-                <Check className="size-3 shrink-0" />{" "}
-                <span className="truncate">
-                  Replied {ago(lastReplyAt(review), now)}
-                </span>
-              </span>
-            )}
-            <span className="min-w-0 flex-1" />
-            <span className="-mr-1 flex shrink-0">
-              <IconButton
-                label="Remove reviewer"
-                onClick={() => setReviewer(taskId, null)}
+          ) : (
+            <ReviewerPicker selectedIds={review.reviewerIds} onPick={ask}>
+              <button
+                data-testid="reviewer-field"
+                className="-mr-1.5 flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-[7px] px-1.5 py-1 text-left hover:bg-[#f5f5f5] data-[state=open]:bg-[#f5f5f5]"
               >
-                <X className="size-3.5" />
-              </IconButton>
-            </span>
-          </span>
-        )}
+                {reviewers.length === 0 ? (
+                  <span className="flex flex-1 items-center gap-1.5 text-[12.5px] text-[#737373]">
+                    <UserRoundPlus className="size-3.5 shrink-0" /> Ask a teammate
+                  </span>
+                ) : (
+                  <>
+                    <span className="flex shrink-0">
+                      {reviewers.map((p, i) => (
+                        <span
+                          key={p.id}
+                          className={cn(
+                            "rounded-full ring-2 ring-white",
+                            i > 0 && "-ml-1.5",
+                          )}
+                        >
+                          <Avatar person={p} size={20} />
+                        </span>
+                      ))}
+                    </span>
+                    {(() => {
+                      const names = (
+                        <span className="min-w-0 truncate text-[13px] font-medium">
+                          {reviewers.map((p) => p.short).join(", ")}
+                        </span>
+                      );
+                      const meta =
+                        stage === 2
+                          ? `Asked ${ago(review.askedAt!, now)}`
+                          : stage === 4
+                            ? `Replied ${ago(lastReplyAt(review), now)}`
+                            : null;
+                      const MetaIcon = stage === 4 ? Check : Clock;
+                      // One reviewer: name and status on one line. Two or more: status under the names.
+                      return reviewers.length === 1 ? (
+                        <>
+                          {names}
+                          {meta && (
+                            <span className="flex min-w-0 items-center gap-1 text-[11.5px] whitespace-nowrap text-[#a3a3a3]">
+                              <MetaIcon className="size-3 shrink-0" />
+                              <span className="truncate">{meta}</span>
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="flex min-w-0 flex-col leading-tight">
+                          {names}
+                          {meta && (
+                            <span className="truncate text-[11.5px] text-[#a3a3a3]">{meta}</span>
+                          )}
+                        </span>
+                      );
+                    })()}
+                    <span className="flex-1" />
+                  </>
+                )}
+                <ChevronDown className="size-3.5 shrink-0 text-[#a3a3a3]" />
+              </button>
+            </ReviewerPicker>
+          )}
+        </div>
       </div>
+
+      {/* L6: before anyone is asked, the thread is an empty state with one button that opens the teammate list */}
+      {noOneYet && review.items.length === 0 && (
+        <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-[14px]">
+          <EmptyState
+            icon={MessageCircleQuestion}
+            title="Not sure about this room?"
+            line="Ask a teammate to take a look."
+            action={
+              <ReviewerPicker selectedIds={[]} align="center" onPick={ask}>
+                <EmptyStateButton icon={UserRoundPlus}>Choose a teammate</EmptyStateButton>
+              </ReviewerPicker>
+            }
+          />
+        </div>
+      )}
 
       {/* Timeline */}
       <div
+        hidden={noOneYet && review.items.length === 0}
         ref={listRef}
         className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-[14px] py-3.5"
       >
@@ -222,12 +258,14 @@ export function ReviewPanel({ taskId }: { taskId: string }) {
               }
             }}
             rows={2}
+            disabled={noOneYet}
             placeholder={placeholder}
-            className="resize-none bg-transparent px-2.5 pt-2 text-[13px] leading-[1.45] outline-none placeholder:text-[#a3a3a3]"
+            className="resize-none bg-transparent px-2.5 pt-2 disabled:cursor-not-allowed text-[13px] leading-[1.45] outline-none placeholder:text-[#a3a3a3]"
           />
           <div className="flex items-center justify-between px-1.5 pb-1.5">
             <IconButton
               label="Attach images"
+              disabled={noOneYet}
               onClick={() => fileRef.current?.click()}
             >
               <Paperclip className="size-3.5" />
@@ -281,7 +319,7 @@ function TimelineItem({
       item.toId === currentUserId ? "you" : personById(item.toId)?.short;
     const verb = item.kind === "asked" ? "asked" : "removed";
     return (
-      <div className="flex items-center gap-2 pl-[3px] text-[12px] text-[#737373]">
+      <div className="flex items-center gap-2 text-[12px] text-[#737373]">
         <Icon className="size-3.5 shrink-0 text-[#a3a3a3]" />
         <span>
           {shortName(item.byId)} {verb} {to} · {shortAgo(item.at, now)}
@@ -387,6 +425,7 @@ function IconButton({
 }: {
   label: string;
   onClick?: () => void;
+  disabled?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -395,22 +434,22 @@ function IconButton({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="flex size-6 shrink-0 items-center justify-center rounded-[5px] text-[#737373] hover:bg-black/5 hover:text-[#171717]"
+      className="flex size-6 shrink-0 items-center justify-center rounded-[5px] text-[#737373] hover:bg-black/5 hover:text-[#171717] disabled:pointer-events-none disabled:text-[#d4d4d4]"
     >
       {children}
     </button>
   );
 }
 
-/** Teammate list: closed until clicked. Search, avatar, name and whether they're on shift. */
+/** Teammate list: closed until clicked. Search, avatar, name, whether they're on shift, and a check on anyone already asked. */
 function ReviewerPicker({
-  selectedId,
+  selectedIds,
   onPick,
   children,
   align = "end",
 }: {
   align?: "start" | "center" | "end";
-  selectedId: string | null;
+  selectedIds: string[];
   onPick: (id: string) => void;
   children: React.ReactNode;
 }) {
@@ -459,7 +498,7 @@ function ReviewerPicker({
             >
               {p.onShift ? "On shift" : "Off shift"}
             </span>
-            {p.id === selectedId && <Check className="size-3.5" />}
+            <Check className={cn("size-3.5 shrink-0", !selectedIds.includes(p.id) && "invisible")} />
           </button>
         ))}
         {shown.length === 0 && (

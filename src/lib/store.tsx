@@ -44,7 +44,7 @@ type Store = {
   photosFor: (taskId: string) => PhotoState[]
   setPhotos: (taskId: string, fn: (p: PhotoState[]) => PhotoState[]) => void
   reviewFor: (taskId: string) => Review
-  setReviewer: (taskId: string, personId: string | null) => void
+  addReviewer: (taskId: string, personId: string) => void
   sendReviewComment: (taskId: string, text: string, images: Attachment[]) => void
   toggleResolved: (taskId: string, commentId: string) => void
   markReviewRead: (taskId: string) => void
@@ -219,35 +219,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [tasks, addNotification],
   )
 
-  // Picking someone before anything is sent only sets them. Once a request is out, a new pick asks the
-  // new person, and removing them takes the task back.
-  const setReviewer = useCallback(
-    (taskId: string, personId: string | null) => {
+  // Picking a teammate asks them right away. Anyone new is added next to the others; nobody is replaced.
+  const addReviewer = useCallback(
+    (taskId: string, personId: string) => {
       const r = reviews[taskId] ?? EMPTY_REVIEW
+      if (r.reviewerIds.includes(personId) || personId === currentUserId) return
       const at = Date.now()
-      if (r.askedAt == null || r.askedById !== currentUserId) {
-        patchReview(taskId, (x) => ({ ...x, reviewerId: personId }))
-        return
-      }
-      if (personId === r.reviewerId) return
-      if (!personId) {
-        patchReview(taskId, (x) => ({
-          ...x,
-          reviewerId: null,
-          askedById: null,
-          askedAt: null,
-          items: [...x.items, { kind: 'removed', id: uid(), at, byId: currentUserId, toId: r.reviewerId! }],
-        }))
-        updateTask(taskId, { status: 'In Progress', assigneeId: currentUserId, sentById: null })
-        return
-      }
+      const reviewerIds = [...r.reviewerIds, personId]
       patchReview(taskId, (x) => ({
         ...x,
-        reviewerId: personId,
+        reviewerIds,
+        askedById: currentUserId,
         askedAt: at,
         items: [...x.items, { kind: 'asked', id: uid(), at, byId: currentUserId, toId: personId }],
       }))
-      updateTask(taskId, { status: 'In review', assigneeId: personId, sentById: currentUserId })
+      updateTask(taskId, { status: 'In review', assigneeId: reviewerIds[0], sentById: currentUserId, reviewerIds })
       notifyReview(taskId)
     },
     [reviews, patchReview, updateTask, notifyReview],
@@ -259,24 +245,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const at = Date.now()
       const comment = { kind: 'comment' as const, id: uid(), at, authorId: currentUserId, text, images }
       const stage = reviewStage(r)
-      if (stage === 1 && r.reviewerId) {
-        // The first message after picking a reviewer is what sends the request.
-        patchReview(taskId, (x) => ({
-          ...x,
-          askedById: currentUserId,
-          askedAt: at,
-          unread: false,
-          items: [...x.items, { kind: 'asked', id: uid(), at, byId: currentUserId, toId: r.reviewerId! }, comment],
-        }))
-        updateTask(taskId, { status: 'In review', assigneeId: r.reviewerId, sentById: currentUserId })
-        notifyReview(taskId)
-        return
-      }
       patchReview(taskId, (x) => ({ ...x, unread: false, items: [...x.items, comment] }))
       // The reviewer answering hands the task back to whoever asked.
       if (stage === 3 && r.askedById) updateTask(taskId, { status: 'In Progress', assigneeId: r.askedById, sentById: null })
     },
-    [reviews, patchReview, updateTask, notifyReview],
+    [reviews, patchReview, updateTask],
   )
 
   const sortedMaterials = useMemo(() => {
@@ -303,7 +276,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       photosFor: (taskId) => photos[taskId] ?? buildPhotos(taskId),
       setPhotos: (taskId, fn) => setPhotoMap((m) => ({ ...m, [taskId]: fn(m[taskId] ?? buildPhotos(taskId)) })),
       reviewFor: (taskId) => reviews[taskId] ?? EMPTY_REVIEW,
-      setReviewer,
+      addReviewer,
       sendReviewComment,
       toggleResolved: (taskId, commentId) =>
         patchReview(taskId, (x) => ({
@@ -341,7 +314,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       changesOpen,
       setChangesOpen,
     }),
-    [now, tasks, updateTask, claimTask, currentClaim, claim, unclaim, priorityOrgs, priorityTypes, notifications, notifySettings, addNotification, role, isPriority, photos, reviews, patchReview, setReviewer, sendReviewComment, materials, materialSort, sortedMaterials, rulesets, rules, toast, showToast, changesOpen],
+    [now, tasks, updateTask, claimTask, currentClaim, claim, unclaim, priorityOrgs, priorityTypes, notifications, notifySettings, addNotification, role, isPriority, photos, reviews, patchReview, addReviewer, sendReviewComment, materials, materialSort, sortedMaterials, rulesets, rules, toast, showToast, changesOpen],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

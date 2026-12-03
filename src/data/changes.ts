@@ -166,7 +166,7 @@ export const DAMAGE_LABELING_CHANGES: Change[] = [
     code: 'L6',
     title: 'Review',
     kind: 'New',
-    detail: 'A Review tab, always next to Labels, replaces the Send for review modal. Before anyone is asked it says "Not sure about this room?" with one Choose a teammate button; "Not sure? Ask for review" under the questions opens it too. Pick a teammate, then ask your question: sending it asks them and puts the task in their My Tasks. Replies are a comment thread; a reply can be resolved. A number on Review counts new comments since you last looked. Use Review state above to see each state.',
+    detail: 'A Review tab, always next to Labels, replaces the Send for review modal. Before anyone is asked it says "Not sure about this room?" with one Choose a teammate button; "Not sure? Ask for review" under the questions opens it too. Picking a teammate asks them right away: "You asked [name]" shows in the thread, they get a notification and the task goes in their My Tasks. Click the Reviewer field to add more people; nobody is replaced, and with two or more it reads Reviewers. Replies are a comment thread; a reply can be resolved. A number on Review counts new comments since you last looked. Use Review state above to see each state.',
     target: 'review-tab',
     opens: 'click',
   },

@@ -491,7 +491,7 @@ function PanelTab({ active, onClick, label, count, dataChange }: { active: boole
     >
       {label}
       {!!count && (
-        <span aria-label={`${count} new`} className="tabular-nums">
+        <span aria-label={`${count} new`} className="font-normal text-[#737373] tabular-nums">
           {count}
         </span>
       )}

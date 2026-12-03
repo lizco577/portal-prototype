@@ -35,7 +35,7 @@ export function cardMatch(card: CardKey, t: Task, now: number) {
   switch (card) {
     // Includes tasks a teammate sent me for review (they are assigned to me while in review).
     case 'mine':
-      return active && t.assigneeId === currentUserId
+      return active && (t.assigneeId === currentUserId || !!t.reviewerIds?.includes(currentUserId))
     case 'overdue':
       return active && t.dueAt != null && t.dueAt < now
     case 'today':

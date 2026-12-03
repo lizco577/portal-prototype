@@ -10,11 +10,11 @@ export type ReviewItem =
   | { kind: 'comment'; id: string; at: number; authorId: string; text: string; images: Attachment[]; resolved?: boolean }
 
 /**
- * One reviewer per task for now. reviewerId with no askedAt is a pick that hasn't been sent yet:
- * the first message after picking is what sends the request.
+ * Everyone asked to review, in the order they were added. Picking someone asks them right away;
+ * nobody is replaced or removed. askedAt is the latest ask.
  */
 export type Review = {
-  reviewerId: string | null
+  reviewerIds: string[]
   askedById: string | null
   askedAt: number | null
   items: ReviewItem[]
@@ -30,12 +30,12 @@ export const STAGE_LABELS: Record<ReviewStage, string> = {
   4: 'Reply received',
 }
 
-export const EMPTY_REVIEW: Review = { reviewerId: null, askedById: null, askedAt: null, items: [], unread: false }
+export const EMPTY_REVIEW: Review = { reviewerIds: [], askedById: null, askedAt: null, items: [], unread: false }
 
 export function reviewStage(r: Review): ReviewStage {
-  if (r.reviewerId === currentUserId && r.askedById && r.askedById !== currentUserId) return 3
-  if (r.reviewerId && r.askedAt != null) {
-    const replied = r.items.some((i) => i.kind === 'comment' && i.authorId === r.reviewerId && i.at >= r.askedAt!)
+  if (r.reviewerIds.includes(currentUserId) && r.askedById && r.askedById !== currentUserId) return 3
+  if (r.reviewerIds.length && r.askedAt != null) {
+    const replied = r.items.some((i) => i.kind === 'comment' && r.reviewerIds.includes(i.authorId) && i.at >= r.askedAt!)
     return replied ? 4 : 2
   }
   return 1
@@ -56,7 +56,7 @@ export function unreadCount(r: Review): number {
 
 /** When the reviewer last replied, for "Replied 1m ago". */
 export const lastReplyAt = (r: Review) =>
-  Math.max(0, ...r.items.filter((i) => i.kind === 'comment' && i.authorId === r.reviewerId).map((i) => i.at))
+  Math.max(0, ...r.items.filter((i) => i.kind === 'comment' && r.reviewerIds.includes(i.authorId)).map((i) => i.at))
 
 const QUESTION_PHOTO: Attachment = { id: 'a-ceiling', name: 'ceiling.jpg', tone: '#51473f', bars: '#8a7d70' }
 
@@ -68,12 +68,12 @@ export function cannedReview(stage: ReviewStage, now: number): { review: Review;
     case 1:
       return {
         review: EMPTY_REVIEW,
-        task: { status: 'In Progress', assigneeId: me, sentById: null, claimedById: me },
+        task: { status: 'In Progress', assigneeId: me, sentById: null, claimedById: me, reviewerIds: [] },
       }
     case 2:
       return {
         review: {
-          reviewerId: 'jaguda',
+          reviewerIds: ['jaguda'],
           askedById: me,
           askedAt: m(5),
           unread: false,
@@ -82,12 +82,12 @@ export function cannedReview(stage: ReviewStage, now: number): { review: Review;
             { kind: 'comment', id: 'c1', at: m(5), authorId: me, text: 'Is this ceiling tile or drywall? Hard to tell in this light.', images: [] },
           ],
         },
-        task: { status: 'In review', assigneeId: 'jaguda', sentById: me, claimedById: me },
+        task: { status: 'In review', assigneeId: 'jaguda', sentById: me, claimedById: me, reviewerIds: ['jaguda'] },
       }
     case 3:
       return {
         review: {
-          reviewerId: me,
+          reviewerIds: [me],
           askedById: 'ecohen',
           askedAt: m(5),
           unread: true,
@@ -96,12 +96,12 @@ export function cannedReview(stage: ReviewStage, now: number): { review: Review;
             { kind: 'comment', id: 'c1', at: m(5), authorId: 'ecohen', text: 'Is this ceiling tile or drywall?', images: [QUESTION_PHOTO] },
           ],
         },
-        task: { status: 'In review', assigneeId: me, sentById: 'ecohen', claimedById: 'ecohen' },
+        task: { status: 'In review', assigneeId: me, sentById: 'ecohen', claimedById: 'ecohen', reviewerIds: [me] },
       }
     case 4:
       return {
         review: {
-          reviewerId: 'jaguda',
+          reviewerIds: ['jaguda'],
           askedById: me,
           askedAt: m(6),
           unread: true,
@@ -111,7 +111,7 @@ export function cannedReview(stage: ReviewStage, now: number): { review: Review;
             { kind: 'comment', id: 'c2', at: m(1), authorId: 'jaguda', text: 'Drywall. You can see the tape seams.', images: [] },
           ],
         },
-        task: { status: 'In Progress', assigneeId: me, sentById: null, claimedById: me },
+        task: { status: 'In Progress', assigneeId: me, sentById: null, claimedById: me, reviewerIds: ['jaguda'] },
       }
   }
 }

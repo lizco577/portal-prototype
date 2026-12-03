@@ -21,6 +21,8 @@ export type Task = {
   assigneeId: string | null
   /** set when a teammate sent the task to assigneeId for review */
   sentById: string | null
+  /** Everyone asked to review this task; it shows in each of their My Tasks */
+  reviewerIds?: string[]
   claimedById: string | null
   claimOpened: string
   /** manual star: true/false overrides the entity priority, null follows it */
