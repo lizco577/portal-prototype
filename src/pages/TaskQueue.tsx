@@ -13,6 +13,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
   CircleAlert,
+  CircleCheck,
   CircleDashed,
   Clock,
   Columns3,
@@ -666,7 +667,7 @@ function LabelingIndicator({ done, dataChange }: { done: boolean; dataChange?: s
     <Tooltip>
       <TooltipTrigger asChild>
         <span tabIndex={0} aria-label={label} data-change={dataChange} className="flex size-4 items-center justify-center text-[#a3a3a3]">
-          {done ? <Check className="size-3.5" strokeWidth={2.5} /> : <CircleDashed className="size-3.5" />}
+          {done ? <CircleCheck className="size-3.5" /> : <CircleDashed className="size-3.5" />}
         </span>
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>

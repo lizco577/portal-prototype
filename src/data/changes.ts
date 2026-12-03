@@ -114,7 +114,7 @@ export const TASK_LIST_CHANGES: Change[] = [
     code: 'M1',
     title: 'Labeling indicator',
     kind: 'New',
-    detail: 'Modelling rows show a small icon after the task type: a grey check when damage labeling is done, a dashed circle when it isn\'t yet. Hover for the words. Modelers can claim either way.',
+    detail: "Modelling rows show a small icon after the task type: a dashed grey circle when damage labeling isn't done yet, and the same circle solid with a check inside when it's done. Hover for the words. Modelers can claim either way.",
     target: 'labeling-indicator',
   },
   {
