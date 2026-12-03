@@ -46,6 +46,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AppShell } from "@/components/portal/AppShell";
+import { StageStepper } from "@/components/portal/StageStepper";
 import { SlaPill } from "@/components/portal/chips";
 import { EmptyState } from "@/components/portal/EmptyState";
 import { ChoiceSelect } from "@/components/portal/ChoiceSelect";
@@ -325,8 +326,7 @@ export default function FinalQA() {
               <span>{task.org}</span>
               <Dot />
               <SlaPill mins={task.dueAt == null ? null : Math.round((task.dueAt - now) / 60000)} />
-              <span aria-hidden className="mx-1 h-3.5 w-px bg-[#e5e5e5]" />
-              <StageProgress />
+              <StageStepper steps={["Image", "Damage", "Model", "QA"]} current={3} className="ml-1" />
             </div>
           </div>
 
@@ -878,35 +878,6 @@ function Field({
       </span>
       {children}
     </div>
-  );
-}
-
-/** The room's progress through the pipeline: Image, Damage and Model done, QA current. Can be hidden. */
-/** Where the room is in the pipeline: done steps grey with a small check, the current step dark. */
-function StageProgress() {
-  const steps = ["Image", "Damage", "Model", "QA"];
-  return (
-    <span aria-label="Stage progress" className="flex shrink-0 items-center gap-2.5 text-[12px]">
-      {steps.map((s, i) => {
-        const current = i === steps.length - 1;
-        return (
-          <span
-            key={s}
-            className={cn(
-              "flex items-center gap-1",
-              current ? "font-medium text-[#0a0a0a]" : "text-[#737373]",
-            )}
-          >
-            {current ? (
-              <span className="size-1.5 rounded-full bg-[#0a0a0a]" />
-            ) : (
-              <Check className="size-3" strokeWidth={2.5} />
-            )}
-            {s}
-          </span>
-        );
-      })}
-    </span>
   );
 }
 

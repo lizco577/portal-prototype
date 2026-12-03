@@ -271,7 +271,7 @@ export const FINAL_QA_CHANGES: Change[] = [
     'UX9',
     'fqa-header',
     'Quieter header',
-    'Under the title, one line: room type, the claim as a link that opens in a new tab (it replaces View claim in new tab), carrier, SLA, then the stage progress after a thin divider. Tabs are underlined like Labels / Review, and Line Items shows its count. Filters are a small segmented tab set, and an empty section is one short line.',
+    'Under the title, one line: room type, the claim as a link that opens in a new tab (it replaces View claim in new tab), carrier, SLA, then the stage progress pill (the same one as on Modeling). Tabs are underlined like Labels / Review, and Line Items shows its count. Filters are a small segmented tab set, and an empty section is one short line.',
     'room-details',
   ),
 ]
