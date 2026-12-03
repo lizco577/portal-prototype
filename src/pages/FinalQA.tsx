@@ -700,13 +700,9 @@ function ItemSection({
           ({items.length})
         </span>
         <div className="flex-1" />
-        {/* Quiet text button: Add Rules is the only outlined button in this area */}
-        <button
-          onClick={() => setItems((xs) => [...xs, blank()])}
-          className="flex h-[28px] items-center gap-1 rounded-[6px] px-2 text-[12.5px] font-medium text-[#525252] hover:bg-[#f5f5f5] hover:text-[#0a0a0a]"
-        >
+        <OutlineButton onClick={() => setItems((xs) => [...xs, blank()])}>
           <Plus className="size-3.5" /> {addLabel}
-        </button>
+        </OutlineButton>
       </div>
       {items.length === 0 && empty ? (
         <div className="rounded-[8px] border border-dashed border-[#e5e5e5] py-3 text-center text-[12.5px] text-[#737373]">
