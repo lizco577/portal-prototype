@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import { AppShell } from '@/components/portal/AppShell'
 import { ChoiceSelect } from '@/components/portal/ChoiceSelect'
-import { MaterialsDialog, RoleSwitcher } from '@/components/portal/MaterialsDialog'
+import { MaterialsDialog } from '@/components/portal/MaterialsDialog'
 import { EmptyState } from '@/components/portal/EmptyState'
 import { WHATS_CHANGED_OPEN } from '@/components/portal/ChangesPanel'
 import { ReviewPanel, ReviewStateSwitcher } from '@/components/portal/ReviewPanel'
@@ -188,12 +188,7 @@ export default function DamageLabeling() {
   return (
     <AppShell
       changes={DAMAGE_LABELING_CHANGES}
-      annotations={
-        <>
-          <ReviewStateSwitcher taskId={id} />
-          <RoleSwitcher />
-        </>
-      }
+      annotations={<ReviewStateSwitcher taskId={id} />}
       crumbs={[
         { label: 'Tasks', to: '/' },
         { label: task.roomId, to: '/' },

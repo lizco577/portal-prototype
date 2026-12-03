@@ -161,18 +161,9 @@ export const DAMAGE_LABELING_CHANGES: Change[] = [
     code: 'L6',
     title: 'Review',
     kind: 'New',
-    detail: 'A Review tab next to Labels replaces the Send for review modal. Pick a teammate, then ask your question: sending it asks them and puts the task in their My Tasks. Replies are a comment thread; a reply can be resolved. A number on Review counts new comments since you last looked. Use Review state above to see each state.',
+    detail: 'A Review tab, always next to Labels, replaces the Send for review modal. Before anyone is asked it says "Not sure about this room?" with one Choose a teammate button; "Not sure? Ask for review" under the questions opens it too. Pick a teammate, then ask your question: sending it asks them and puts the task in their My Tasks. Replies are a comment thread; a reply can be resolved. A number on Review counts new comments since you last looked. Use Review state above to see each state.',
     target: 'review-tab',
     opens: 'click',
-  },
-  {
-    id: 'l6-empty',
-    code: 'L6',
-    title: 'Review empty state',
-    kind: 'New',
-    detail: 'Before anyone is asked, the Review tab says "Not sure about this room?" with one Choose a teammate button that opens the teammate list. Once you pick someone, the comment box shows. The Review tab is always next to Labels, and "Not sure? Ask for review" under the questions opens it.',
-    target: 'empty-state',
-    opens: 'send-for-review',
   },
   {
     id: 'l4',
@@ -188,12 +179,11 @@ export const DAMAGE_LABELING_CHANGES: Change[] = [
     code: 'L1',
     title: 'Materials',
     kind: 'Changed',
-    detail: 'Materials open in a modal. One box searches and adds: type a new name and press Enter to create it. Rename, delete, and sort A to Z, Most used or by drag. Only team lead and above can add, rename or delete; use Role above to see the specialist view. Typing a name close to an existing one, like "Tile floor" when "Tile" exists, lists the similar materials and still lets you add it.',
+    detail: 'Materials open in a modal. One box searches and adds: type a new name and press Enter to create it. Rename, delete, and sort A to Z, Most used or by drag. Only team lead and above can add, rename or delete. Typing a name close to an existing one, like "Tile floor" when "Tile" exists, lists the similar materials and still lets you add it.',
     target: 'manage-materials',
     opens: 'materials',
     tags: ['Team lead+'],
   },
-  EMPTY,
 ]
 
 export const IMAGE_QA_CHANGES: Change[] = [

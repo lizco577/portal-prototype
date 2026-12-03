@@ -6,7 +6,7 @@ import { ArrowUpDown, Check, ChevronDown, Ellipsis, GripVertical, Plus, Search, 
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import type { Material } from '@/data/labeling'
-import { useStore, type MaterialSort, type Role } from '@/lib/store'
+import { useStore, type MaterialSort } from '@/lib/store'
 import { EmptyState } from '@/components/portal/EmptyState'
 import { cn } from '@/lib/utils'
 
@@ -27,35 +27,6 @@ function distance(a: string, b: string) {
   for (let i = 1; i <= a.length; i++)
     for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
   return d[a.length][b.length]
-}
-
-/** Prototype control in the What's changed panel: see Materials as a specialist or as a team lead. */
-export function RoleSwitcher() {
-  const { role, setRole } = useStore()
-  const roles: [Role, string][] = [
-    ['specialist', 'Specialist'],
-    ['lead', 'Team lead'],
-  ]
-  return (
-    <div className="flex flex-col gap-2 border-b border-[#e5e5e5] px-4 py-3">
-      <div className="text-[12px] font-medium text-[#737373]">Role</div>
-      <div className="grid grid-cols-2 gap-1.5">
-        {roles.map(([r, label]) => (
-          <button
-            key={r}
-            onClick={() => setRole(r)}
-            aria-pressed={role === r}
-            className={cn(
-              'rounded-[6px] border px-2 py-1.5 text-left text-[12px] whitespace-nowrap',
-              role === r ? 'border-[#171717] bg-white font-medium text-[#0a0a0a]' : 'border-[#e5e5e5] text-[#525252] hover:bg-white',
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
 }
 
 const SORTS: { key: MaterialSort; label: string; hint: string }[] = [
