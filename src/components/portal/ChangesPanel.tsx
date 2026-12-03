@@ -18,13 +18,15 @@ export function ChangesPanel({ changes, top }: { changes: Change[]; top?: ReactN
       aria-label="What's changed"
     >
       {/* Same 64px height as the page header, so the two bottom lines meet */}
-      <div className="flex h-16 shrink-0 items-center border-b border-[#e5e5e5] px-4 text-[14px] font-semibold">What's changed · {changes.length}</div>
+      <div className="flex h-16 shrink-0 items-center border-b border-[#e5e5e5] px-4 text-[14px] font-semibold">What's changed · {changes.filter((c) => !c.design).length}</div>
       {top}
       {changes.length === 0 && <p className="px-4 py-3 text-[12.5px] leading-[1.5] text-[#737373]">No changes on this page. This is today's portal.</p>}
       <ChangeList changes={changes.filter((c) => !c.design)} activeId={activeId} setActiveId={setActiveId} />
       {changes.some((c) => c.design) && (
         <>
-          <div className="border-b border-[#e5e5e5] px-4 pt-5 pb-2 text-[12px] font-medium text-[#737373]">Design improvements (not in the PRD)</div>
+          <div className="flex h-12 shrink-0 items-end border-b border-[#e5e5e5] px-4 pb-2 text-[13px] font-semibold">
+            Design improvements (not in the PRD) · {changes.filter((c) => c.design).length}
+          </div>
           <ChangeList changes={changes.filter((c) => c.design)} activeId={activeId} setActiveId={setActiveId} />
         </>
       )}
@@ -50,11 +52,11 @@ function ChangeList({ changes, activeId, setActiveId }: { changes: Change[]; act
               aria-pressed={on}
               className={cn(
                 'grid w-full gap-x-2 px-4 py-3 text-left transition-colors',
-                c.design ? 'grid-cols-1' : 'grid-cols-[48px_1fr]',
+                'grid-cols-[48px_1fr]',
                 on ? 'bg-[#efefef]' : 'hover:bg-[#f4f4f4]',
               )}
             >
-              {!c.design && <span className="pt-px text-[12px] whitespace-nowrap text-[#a3a3a3] tabular-nums">{c.code}</span>}
+              {<span className="pt-px text-[12px] whitespace-nowrap text-[#a3a3a3] tabular-nums">{c.code}</span>}
               <span className="flex min-w-0 flex-col gap-1">
                 <span className="flex items-start gap-2">
                   <span className="flex-1 text-[13px] font-medium text-[#0a0a0a]">{c.title}</span>

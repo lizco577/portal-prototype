@@ -24,15 +24,16 @@ export type Change = {
 export type Tag = 'Team lead+' | 'Already in the portal'
 
 // Design improvements (not in the PRD). Each page lists the ones that apply to it.
-const D = (id: string, title: string, detail: string, target: string): Change => ({ id: `x-${id}`, code: '', title, kind: 'Changed', detail, target, design: true })
-const WHOLE_ROW = D('row', 'Whole row opens the task', 'Clicking anywhere on a row opens it without claiming it.', 'task-row')
-const TYPE_FILTER = D('type', 'Task Type filter', 'Shows the task types to pick from, without less than / more than options.', 'type-filter')
-const FILTER_MENUS = D('menus', 'Filters and dropdowns', 'Cleaner filter menus and dropdowns across the table.', 'filters-button')
-const CLAIM_ICON = D('icon', 'Claim icon', 'The lock is replaced with a hand icon.', 'claim-button')
-const CLAIM_PLACE = D('place', 'Claim and Unclaim in one place', 'Same position on every task page.', 'claim-control')
-const ONE_TASK = (target: string) => D(`one-${target}`, 'One task at a time', 'You can only claim one task at a time.', target)
-const POINTER = D('pointer', 'Pointer cursor', 'Anything clickable, like the summary cards, shows a pointer.', 'summary-cards')
-const EMPTY = D('empty', 'Empty states', 'Centered, with one compact action.', 'empty-state')
+// Numbered UX1, UX2… like the PRD codes. Each one keeps its number on every page it shows on.
+const D = (code: string, id: string, title: string, detail: string, target: string): Change => ({ id: `x-${id}`, code, title, kind: 'Changed', detail, target, design: true })
+const WHOLE_ROW = D('UX1', 'row', 'Whole row opens the task', 'Clicking anywhere on a row opens it without claiming it.', 'task-row')
+const TYPE_FILTER = D('UX2', 'type', 'Task Type filter', 'Shows the task types to pick from, without less than / more than options.', 'type-filter')
+const FILTER_MENUS = D('UX3', 'menus', 'Filters and dropdowns', 'Cleaner filter menus and dropdowns across the table.', 'filters-button')
+const CLAIM_ICON = D('UX4', 'icon', 'Claim icon', 'The lock is replaced with a hand icon.', 'claim-button')
+const CLAIM_PLACE = D('UX8', 'place', 'Claim and Unclaim in one place', 'Same position on every task page.', 'claim-control')
+const ONE_TASK = (target: string) => D('UX5', `one-${target}`, 'One task at a time', 'You can only claim one task at a time.', target)
+const POINTER = D('UX6', 'pointer', 'Pointer cursor', 'Anything clickable, like the summary cards, shows a pointer.', 'summary-cards')
+const EMPTY = D('UX7', 'empty', 'Empty states', 'Centered, with one compact action.', 'empty-state')
 const TASK_PAGE_DESIGN = [CLAIM_PLACE, ONE_TASK('claim-control')]
 
 /** Header rows, shown on every page that has a What's changed panel. */

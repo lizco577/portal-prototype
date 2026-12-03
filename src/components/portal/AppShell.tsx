@@ -51,7 +51,7 @@ export function AppShell({
   const { toast, hideToast, changesOpen, setChangesOpen } = useStore()
   const hasChanges = !!changes
   // Header rows (notifications) show on every page with a What's changed panel, after the page's PRD rows.
-  const allChanges = [...(changes ?? []).filter((c) => !c.design), ...HEADER_CHANGES, ...(changes ?? []).filter((c) => c.design)]
+  const allChanges = [...(changes ?? []).filter((c) => !c.design), ...HEADER_CHANGES, ...(changes ?? []).filter((c) => c.design).sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }))]
   return (
     <div className="flex h-screen min-w-[800px] bg-white text-[#0a0a0a]">
       {!collapsed && <Sidebar />}
