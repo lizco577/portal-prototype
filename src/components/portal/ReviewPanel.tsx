@@ -5,6 +5,7 @@ import {
   ChevronDown,
   CircleCheck,
   Clock,
+  MessageCircleQuestion,
   Paperclip,
   Search,
   UserRoundMinus,
@@ -93,6 +94,7 @@ export function ReviewPanel({ taskId }: { taskId: string }) {
     return (
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto">
         <EmptyState
+          icon={MessageCircleQuestion}
           title="Not sure about this room?"
           line="Ask a teammate to take a look."
           action={

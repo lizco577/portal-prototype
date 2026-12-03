@@ -389,7 +389,10 @@ export default function DamageLabeling() {
           ) : (
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-[14px] py-4">
             {photo.labels.length === 0 ? (
-              <EmptyState icon={ImageOff} title="No damage labeled on this photo" line="If you see damage, click on the photo to draw around it." />
+              // Centered in the panel, the same as the Review empty state
+              <div className="flex flex-1 items-center justify-center">
+                <EmptyState icon={ImageOff} title="No damage labeled on this photo" line="If you see damage, click on the photo to draw around it." />
+              </div>
             ) : (
               <div className="flex flex-col gap-2">
                 {photo.labels.map((l) => {

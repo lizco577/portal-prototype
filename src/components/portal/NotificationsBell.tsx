@@ -125,7 +125,8 @@ export function NotificationsBell() {
 function NotificationAvatar({ n }: { n: Notification }) {
   if (!n.actor)
     return (
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#171717] text-white">
+      // Same quiet outlined circle as the people, so nothing in the list shouts.
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#d4d4d4] bg-white text-[#737373]">
         <Box className="size-3.5" />
       </span>
     )
