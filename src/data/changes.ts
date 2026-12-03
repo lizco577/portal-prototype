@@ -34,6 +34,13 @@ const CLAIM_PLACE = D('UX7', 'place', 'Claim and Unclaim in one place', 'Same po
 const ONE_TASK = (target: string) => D('UX5', `one-${target}`, 'One task at a time', 'You can only claim one task at a time.', target)
 const POINTER = D('UX6', 'pointer', 'Pointer cursor', 'Anything clickable, like the summary cards, shows a pointer.', 'summary-cards')
 const TASK_PAGE_DESIGN = [CLAIM_PLACE, ONE_TASK('claim-control')]
+const FQA_BUTTONS = D(
+  'UX8',
+  'fqa-buttons',
+  'Buttons grouped by what they do',
+  'The top only has View claim. Claim, Save, Ready for Review and Approve Task sit together at the bottom right, in the order you use them. Add Rules sits with the line items. Regenerate QA Materials and Abort Duplicate Room are under More.',
+  'task-actions',
+)
 
 /** Header rows, shown on every page that has a What's changed panel. */
 export const HEADER_CHANGES: Change[] = [
@@ -249,6 +256,7 @@ export const FINAL_QA_CHANGES: Change[] = [
     tags: ['Already in the portal'],
   },
   ...TASK_PAGE_DESIGN,
+  FQA_BUTTONS,
 ]
 
 export const MODELING_CHANGES: Change[] = [
