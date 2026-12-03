@@ -44,10 +44,10 @@ import {
   Trash2,
   TriangleAlert,
   UserCheck,
-  X,
   type LucideIcon,
 } from "lucide-react";
 import { AppShell } from "@/components/portal/AppShell";
+import { SlaPill } from "@/components/portal/chips";
 import { ChoiceSelect } from "@/components/portal/ChoiceSelect";
 import { EmptyState, EmptyStateButton } from "@/components/portal/EmptyState";
 import {
@@ -223,14 +223,13 @@ const REVIEWER_ID = "jaguda";
 export default function FinalQA() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
-  const { tasks, updateTask, showToast, addNotification } = useStore();
+  const { tasks, updateTask, showToast, addNotification, now } = useStore();
   const task = tasks.find((t) => t.id === id);
   const [tab, setTab] = useState<Tab>("line-items");
   const [filter, setFilter] = useState<Filter>("all");
   const [mitigation, setMitigation] = useState<LineItem[]>([]);
   const [restoration, setRestoration] = useState<LineItem[]>(START_RESTORATION);
   const [dirty, setDirty] = useState(false);
-  const [stageHidden, setStageHidden] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [remodelOpen, setRemodelOpen] = useState(false);
 
@@ -300,39 +299,59 @@ export default function FinalQA() {
     >
       <div className="flex min-h-full flex-col">
         <div className="flex flex-1 flex-col gap-5 px-[17px] pt-5 pb-6">
-          {/* Header: title and the stage pill on the left, View claim on the right. Task actions live in the bottom bar. */}
-          <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
-            {/* The stage pill always sits right beside the title, as on today's screen. If space runs out, the buttons drop to their own line instead. */}
-            <div className="flex min-w-0 items-start gap-4">
-              <div className="min-w-0">
-                <h1 className="text-[20px] leading-tight font-semibold whitespace-nowrap">
-                  Review and finalize Final QA
-                </h1>
-                <p className="mt-0.5 text-[12.5px] whitespace-nowrap text-[#737373]">
-                  Review the FML, ESX, and line items and make any necessary
-                  adjustments.
-                </p>
-              </div>
-              {!stageHidden && (
-                <StagePill onClose={() => setStageHidden(true)} />
-              )}
-            </div>
-            <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-              <OutlineButton
-                onClick={() =>
-                  window.open(
-                    `${window.location.pathname}#/claims/${task.claimId}`,
-                    "_blank",
-                  )
-                }
+          {/* Header: title with the room's details under it; stage progress on the same line, right */}
+          <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-[20px] leading-tight font-semibold">
+                Review and finalize Final QA
+              </h1>
+              <div
+                data-change="room-details"
+                className="mt-1 flex w-fit max-w-full flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-[#525252]"
               >
-                <ExternalLink className="size-3.5" /> View claim in new tab
+                <span className="capitalize">{task.roomType}</span>
+                <Dot />
+                {/* Opens the claim in a new tab, like the old View claim in new tab button */}
+                <a
+                  href={`${window.location.pathname}#/claims/${task.claimId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={`Claim ${task.claimId}`}
+                  className="inline-flex items-center gap-1 text-[#262626] underline decoration-[#a3a3a3] underline-offset-2 hover:decoration-[#262626]"
+                >
+                  Claim {task.claimId.slice(0, 8)}
+                  <ExternalLink className="size-3" />
+                </a>
+                <Dot />
+                <span>{task.org}</span>
+                <Dot />
+                <SlaPill mins={task.dueAt == null ? null : Math.round((task.dueAt - now) / 60000)} />
+              </div>
+            </div>
+            <StageProgress />
+          </div>
+
+          {/* F4: the room came back from a remodel. Full width, above everything else. */}
+          {task.remodelNote && <RemodelNote note={task.remodelNote} />}
+
+          {/* Context: the end user's notes, and the estimate file (D9) */}
+          <div data-change="customer-notes" className="flex flex-wrap items-stretch gap-3">
+            <div className="min-w-[280px] flex-[3] rounded-[10px] border border-[#e5e5e5] bg-[#fafafa] px-4 py-3">
+              <div className="text-[13px] font-semibold">Notes from the customer</div>
+              <p className="mt-1 text-[12.5px] leading-[1.5] text-[#262626]">
+                {CUSTOMER_NOTE}
+              </p>
+            </div>
+            <div className="flex min-w-[180px] flex-1 flex-col items-start justify-between gap-3 rounded-[10px] border border-[#e5e5e5] bg-[#fafafa] px-4 py-3">
+              <div className="text-[13px] font-semibold">Estimate file</div>
+              <OutlineButton onClick={() => soon("View ESX")}>
+                <FileBox className="size-3.5" /> View ESX
               </OutlineButton>
             </div>
           </div>
 
-          {/* Tabs: segmented, with icons */}
-          <div className="flex self-start overflow-x-auto rounded-[9px] bg-[#f5f5f5] p-[3px]">
+          {/* Tabs: underlined, like Labels / Review on Damage Labeling */}
+          <div className="flex gap-5 overflow-x-auto border-b border-[#e5e5e5]">
             {TABS.map((t) => (
               <button
                 key={t.key}
@@ -340,41 +359,23 @@ export default function FinalQA() {
                 aria-pressed={tab === t.key}
                 data-change={t.key === "modelers" ? "modelers-tab" : undefined}
                 className={cn(
-                  "flex h-[30px] items-center gap-1.5 rounded-[7px] px-3 text-[13px] whitespace-nowrap",
+                  "-mb-px flex shrink-0 items-center gap-1.5 border-b-2 pb-2 text-[13px] whitespace-nowrap",
                   tab === t.key
-                    ? "bg-white font-medium text-[#0a0a0a] shadow-[0px_1px_2px_rgba(0,0,0,0.08)]"
-                    : "text-[#525252] hover:text-[#0a0a0a]",
+                    ? "border-[#0a0a0a] font-semibold text-[#0a0a0a]"
+                    : "border-transparent text-[#737373] hover:text-[#0a0a0a]",
                 )}
               >
                 <t.icon className="size-3.5" /> {t.label}
+                {t.key === "line-items" && (
+                  <span className="font-normal text-[#737373] tabular-nums">{all.length}</span>
+                )}
               </button>
             ))}
           </div>
 
           {tab === "line-items" && (
             <div className="flex flex-col gap-5">
-              {/* F4: the room came back from a remodel */}
-              {task.remodelNote && <RemodelNote note={task.remodelNote} />}
-
-              {/* View ESX and the end user's notes, so specialists don't need the Modelers tab */}
-              <div
-                data-change="customer-notes"
-                className="flex items-start gap-3"
-              >
-                <div className="min-w-0 flex-1 rounded-[10px] border border-[#e5e5e5] bg-[#fafafa] px-4 py-3">
-                  <div className="text-[13px] font-semibold">
-                    Notes from the customer
-                  </div>
-                  <p className="mt-1 text-[12.5px] leading-[1.5] text-[#262626]">
-                    {CUSTOMER_NOTE}
-                  </p>
-                </div>
-                <OutlineButton onClick={() => soon("View ESX")}>
-                  <FileBox className="size-3.5" /> View ESX
-                </OutlineButton>
-              </div>
-
-              {/* Filter buttons with counts */}
+              {/* Filter chips on the left, Add Rules on the right, right above the sections */}
               <div className="flex flex-wrap items-center gap-2">
                 {FILTERS.map((f) => (
                   <button
@@ -926,51 +927,35 @@ function Field({
 }
 
 /** The room's progress through the pipeline: Image, Damage and Model done, QA current. Can be hidden. */
-function StagePill({ onClose }: { onClose: () => void }) {
+/** Where the room is in the pipeline: done steps grey with a small check, the current step dark. */
+function StageProgress() {
   const steps = ["Image", "Damage", "Model", "QA"];
   return (
-    <span className="flex h-[32px] shrink-0 items-center gap-1.5 rounded-[8px] border border-[#e5e5e5] bg-white px-2.5 text-[11.5px]">
+    <span aria-label="Stage progress" className="flex shrink-0 items-center gap-2.5 pt-1.5 text-[12px]">
       {steps.map((s, i) => {
         const current = i === steps.length - 1;
         return (
-          <span key={s} className="flex items-center gap-1.5">
-            <span
-              className={cn(
-                "flex items-center gap-1",
-                current ? "font-medium text-[#1d4ed8]" : "text-[#15803d]",
-              )}
-            >
-              <span
-                className={cn(
-                  "flex size-4 items-center justify-center rounded-full border",
-                  current
-                    ? "border-[#1d4ed8] bg-[#dbeafe]"
-                    : "border-[#15803d]",
-                )}
-              >
-                {current ? (
-                  <RefreshCw className="size-2.5" />
-                ) : (
-                  <Check className="size-2.5" strokeWidth={3} />
-                )}
-              </span>
-              {s}
-            </span>
-            {i < steps.length - 1 && <span className="h-px w-3 bg-[#15803d]" />}
+          <span
+            key={s}
+            className={cn(
+              "flex items-center gap-1",
+              current ? "font-medium text-[#0a0a0a]" : "text-[#737373]",
+            )}
+          >
+            {current ? (
+              <span className="size-1.5 rounded-full bg-[#0a0a0a]" />
+            ) : (
+              <Check className="size-3" strokeWidth={2.5} />
+            )}
+            {s}
           </span>
         );
       })}
-      <span className="ml-1 text-[#737373] tabular-nums">4/4</span>
-      <button
-        onClick={onClose}
-        aria-label="Hide progress"
-        className="ml-1 rounded p-0.5 text-[#525252] hover:bg-black/5"
-      >
-        <X className="size-3.5" />
-      </button>
     </span>
   );
 }
+
+const Dot = () => <span className="text-[#d4d4d4]">·</span>;
 
 function OutlineButton({
   children,

@@ -38,7 +38,7 @@ const FQA_BUTTONS = D(
   'UX8',
   'fqa-buttons',
   'Buttons grouped by what they do',
-  'The top only has View claim. Claim, Save, Ready for Review and Approve Task sit together at the bottom right, in the order you use them. Add Rules sits with the line items. Regenerate QA Materials and Abort Duplicate Room are under More.',
+  'No buttons at the top. Claim, Save, Ready for Review and Approve Task sit together at the bottom right, in the order you use them. Add Rules sits with the line items. Regenerate QA Materials and Abort Duplicate Room are under More.',
   'task-actions',
 )
 
@@ -217,7 +217,7 @@ export const FINAL_QA_CHANGES: Change[] = [
     code: 'D9',
     title: 'View ESX and customer notes',
     kind: 'New',
-    detail: "The Line Items tab starts with View ESX and the end user's notes, so specialists don't need to open the Modelers tab.",
+    detail: "Under the header, on every tab: Notes from the customer with the end user's notes, and an Estimate file card with View ESX, so specialists don't need to open the Modelers tab.",
     target: 'customer-notes',
   },
   {
@@ -234,7 +234,7 @@ export const FINAL_QA_CHANGES: Change[] = [
     code: 'F4',
     title: 'Remodel history',
     kind: 'New',
-    detail: 'A room back from a remodel shows the note the claim specialist sent with the request, at the top of Line Items. Open the dining Final QA task to see it.',
+    detail: 'A room back from a remodel shows the note the claim specialist sent with the request, full width right under the header. Open the dining Final QA task to see it.',
     target: 'remodel-note',
   },
   {
@@ -257,6 +257,13 @@ export const FINAL_QA_CHANGES: Change[] = [
   },
   ...TASK_PAGE_DESIGN,
   FQA_BUTTONS,
+  D(
+    'UX9',
+    'fqa-header',
+    'Quieter header',
+    'Under the title, one line of room details: room type, the claim as a link that opens in a new tab (it replaces View claim in new tab), carrier and SLA. Stage progress sits on the right in small grey text, with no border. Tabs are underlined like Labels / Review, and Line Items shows its count.',
+    'room-details',
+  ),
 ]
 
 export const MODELING_CHANGES: Change[] = [
